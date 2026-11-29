@@ -3,6 +3,8 @@
 #include <QFontMetricsF>
 #include <QImage>
 #include <QLineF>
+#include <QList>
+#include <QMutex>
 #include <QPainter>
 #include <QPainterPathStroker>
 #include <QtMath>
@@ -75,7 +77,70 @@ QImage blurred(const QImage &src, qreal radius)
     return img.scaled(src.size(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
 }
 
+// Pixelate/blur results, reused while nothing about them changes: the editor
+// repaints often (and from the render thread), the effect is costly.
+struct EffectKey
+{
+    qint64 screen;
+    QRect src;
+    int mode;
+    int strength;
+    bool operator==(const EffectKey &o) const
+    {
+        return screen == o.screen && src == o.src && mode == o.mode && strength == o.strength;
+    }
+};
+
+QMutex &effectMutex()
+{
+    static QMutex mutex;
+    return mutex;
+}
+
+QList<QPair<EffectKey, QImage>> &effectCache() // most recent first
+{
+    static QList<QPair<EffectKey, QImage>> cache;
+    return cache;
+}
+
+QImage cachedEffect(const QImage &screen, const QRect &src, BlurMode mode, qreal strength)
+{
+    QMutex &mutex = effectMutex();
+    QList<QPair<EffectKey, QImage>> &cache = effectCache();
+    constexpr int kMaxEntries = 8;
+    const EffectKey key{screen.cacheKey(), src, int(mode), qRound(strength * 10)};
+    {
+        QMutexLocker lock(&mutex);
+        for (int i = 0; i < cache.size(); ++i) {
+            if (cache[i].first == key) {
+                if (i > 0)
+                    cache.move(i, 0);
+                return cache.first().second;
+            }
+        }
+    }
+    QImage out;
+    if (mode == BlurMode::Pixelate) {
+        const int block = qMax(3, qRound(strength));
+        out = screen.copy(src).scaled(qMax(1, src.width() / block), qMax(1, src.height() / block),
+                                      Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    } else {
+        out = blurred(screen.copy(src), strength);
+    }
+    QMutexLocker lock(&mutex);
+    cache.prepend({key, out});
+    while (cache.size() > kMaxEntries)
+        cache.removeLast();
+    return out;
+}
+
 } // namespace
+
+void clearEffectCache()
+{
+    QMutexLocker lock(&effectMutex());
+    effectCache().clear();
+}
 
 QColor contrastColor(const QColor &c)
 {
@@ -226,6 +291,7 @@ QStringList Annotation::optionKeys(Tool tool)
     case Tool::Highlighter: return {QStringLiteral("opacity"), QStringLiteral("flatCap")};
     case Tool::Blur: return {QStringLiteral("blurMode"), QStringLiteral("intensity")};
     case Tool::Counter: return {QStringLiteral("counterOutline"), QStringLiteral("shadow")};
+    case Tool::Line: return {QStringLiteral("dashed"), QStringLiteral("shadow")};
     case Tool::None: break;
     }
     return {};
@@ -306,6 +372,8 @@ QRectF Annotation::bounds() const
         const qreal m = qMax(14.0, width * 4.2) * 0.6;
         return QRectF(p1, p2).normalized().adjusted(-m, -m, m, m);
     }
+    case Tool::Line:
+        return QRectF(p1, p2).normalized().adjusted(-width / 2, -width / 2, width / 2, width / 2);
     case Tool::Rect:
     case Tool::Ellipse:
         return rect().adjusted(-width / 2, -width / 2, width / 2, width / 2);
@@ -335,6 +403,12 @@ bool Annotation::hitTest(const QPointF &pt, qreal tol) const
         line.moveTo(p1);
         line.lineTo(p2);
         return strokeOf(line, width + 2 * tol).contains(pt) || arrowPath(p1, p2, width, arrowHeads, arrowStyle).contains(pt);
+    }
+    case Tool::Line: {
+        QPainterPath line;
+        line.moveTo(p1);
+        line.lineTo(p2);
+        return strokeOf(line, width + 2 * tol).contains(pt);
     }
     case Tool::Rect:
         return fill != FillMode::None ? rect().adjusted(-tol, -tol, tol, tol).contains(pt)
@@ -391,6 +465,25 @@ void paintAnnotation(QPainter &p, const Annotation &a, const RenderContext &ctx)
         p.drawPath(path);
         break;
     }
+    case Tool::Line: {
+        if (QLineF(a.p1, a.p2).length() < 0.5)
+            break;
+        QPainterPath path;
+        path.moveTo(a.p1);
+        path.lineTo(a.p2);
+        p.setBrush(Qt::NoBrush);
+        if (a.shadow) {
+            QPen sh = strokePen(a, withAlpha(Qt::black, 55));
+            p.setPen(sh);
+            p.drawPath(path.translated(0, qMax(1.0, a.width * 0.25)));
+        }
+        QPen pen = strokePen(a, a.color);
+        if (!a.dashed)
+            pen.setCapStyle(Qt::RoundCap);
+        p.setPen(pen);
+        p.drawPath(path);
+        break;
+    }
     case Tool::Rect:
     case Tool::Ellipse: {
         const QPainterPath path = a.type == Tool::Rect ? rectPath(a) : ellipsePath(a);
@@ -439,16 +532,8 @@ void paintAnnotation(QPainter &p, const Annotation &a, const RenderContext &ctx)
         QPainterPath clip;
         clip.addRoundedRect(target, 4, 4);
         p.setClipPath(clip, Qt::IntersectClip);
-        if (a.blurMode == BlurMode::Pixelate) {
-            const int block = qMax(3, qRound(a.intensity * s));
-            const QImage small = ctx.screen->copy(src).scaled(qMax(1, src.width() / block), qMax(1, src.height() / block),
-                                                              Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-            p.setRenderHint(QPainter::SmoothPixmapTransform, false);
-            p.drawImage(target, small);
-        } else {
-            p.setRenderHint(QPainter::SmoothPixmapTransform, true);
-            p.drawImage(target, blurred(ctx.screen->copy(src), a.intensity * s));
-        }
+        p.setRenderHint(QPainter::SmoothPixmapTransform, a.blurMode != BlurMode::Pixelate);
+        p.drawImage(target, cachedEffect(*ctx.screen, src, a.blurMode, a.intensity * s));
         break;
     }
     case Tool::Text: {

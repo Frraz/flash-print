@@ -15,7 +15,11 @@ class QImage;
 namespace fp {
 
 // Order matters: mirrors EditorItem::ToolKind exposed to QML.
-enum class Tool { None = 0, Arrow, Text, Rect, Ellipse, Pen, Highlighter, Blur, Counter };
+// New tools go at the end: the index is persisted (last used tool).
+enum class Tool { None = 0, Arrow, Text, Rect, Ellipse, Pen, Highlighter, Blur, Counter, Line };
+constexpr Tool kLastTool = Tool::Line;
+// Tools defined by two end points (p1 → p2).
+constexpr bool isLineLike(Tool t) { return t == Tool::Arrow || t == Tool::Line; }
 enum class TextStyle { Outline = 0, Background, Plain };
 enum class ArrowHeads { End = 0, Both, None };
 enum class ArrowStyle { Tapered = 0, Uniform };
@@ -71,6 +75,8 @@ struct RenderContext
 };
 
 void paintAnnotation(QPainter &p, const Annotation &a, const RenderContext &ctx);
+// Pixelate/blur results are cached while editing; frees them (after a capture closes).
+void clearEffectCache();
 
 // Text helpers (shared with the inline QML text editor so both line up exactly)
 QFont textFont(qreal pixelSize, bool bold = true, bool italic = false);
