@@ -4,6 +4,10 @@
 <context>
     <name>Application</name>
     <message>
+        <source>Scrolling capture stopped: %1</source>
+        <translation>스크롤 캡처가 중지되었습니다: %1</translation>
+    </message>
+    <message>
         <source>Capture area</source>
         <translation>영역 캡처</translation>
     </message>
@@ -129,12 +133,23 @@
         <translation>이미지를 저장할 수 없습니다:
 %1</translation>
     </message>
+    <message>
+        <source>Scrolling capture needs a desktop compositor (on X11, for example picom).</source>
+        <translation>스크롤 캡처에는 데스크톱 컴포지터가 필요합니다(X11에서는 예: picom).</translation>
+    </message>
 </context>
 <context>
     <name>GnomeShortcut</name>
     <message>
         <source>gsettings was not found.</source>
         <translation>gsettings를 찾을 수 없습니다.</translation>
+    </message>
+</context>
+<context>
+    <name>GrabFrameSource</name>
+    <message>
+        <source>Could not grab the screen.</source>
+        <translation>화면을 가져올 수 없습니다.</translation>
     </message>
 </context>
 <context>
@@ -187,8 +202,8 @@
         <translation>방금 열린 시스템 창에서 &lt;b&gt;허용&lt;/b&gt;을 선택하세요.</translation>
     </message>
     <message>
-        <source>The system didn't grant permission. Click &lt;b&gt;Try again&lt;/b&gt; and choose &lt;b&gt;Allow&lt;/b&gt; when the system asks. You can change it later in your system's Privacy settings.</source>
-        <translation>시스템이 권한을 주지 않았습니다. &lt;b&gt;다시 시도&lt;/b&gt;를 클릭하고 시스템이 물으면 &lt;b&gt;허용&lt;/b&gt;을 선택하세요. 나중에 시스템의 개인정보 보호 설정에서 바꿀 수 있습니다.</translation>
+        <source>The system refused without asking. Click &lt;b&gt;Try again&lt;/b&gt; and choose &lt;b&gt;Allow&lt;/b&gt; if it asks. If it keeps refusing, quit Flash Print and open it from the app menu (not from a terminal), then try again.</source>
+        <translation>시스템이 묻지 않고 거부했습니다. &lt;b&gt;다시 시도&lt;/b&gt;를 클릭하고 묻는 창이 나오면 &lt;b&gt;허용&lt;/b&gt;을 선택하세요. 계속 거부되면 Flash Print를 종료하고 터미널이 아닌 앱 메뉴에서 다시 연 다음 시도하세요.</translation>
     </message>
     <message>
         <source>Your system asks once whether Flash Print may take screenshots. Click &lt;b&gt;Allow&lt;/b&gt;, then confirm in the system window. You won't be asked again.</source>
@@ -205,6 +220,32 @@
     <message>
         <source>Allow</source>
         <translation>허용</translation>
+    </message>
+</context>
+<context>
+    <name>PipeWireFrameSource</name>
+    <message>
+        <source>Share the screen that contains the selected area.</source>
+        <translation>선택한 영역이 있는 화면을 공유하세요.</translation>
+    </message>
+    <message>
+        <source>Could not start screen sharing.</source>
+        <translation>화면 공유를 시작할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Screen sharing was cancelled.</source>
+        <translation>화면 공유가 취소되었습니다.</translation>
+    </message>
+    <message>
+        <source>Could not connect to PipeWire.</source>
+        <translation>PipeWire에 연결할 수 없습니다.</translation>
+    </message>
+</context>
+<context>
+    <name>PortalShotFrameSource</name>
+    <message>
+        <source>Screen capture permission was denied.</source>
+        <translation>화면 캡처 권한이 거부되었습니다.</translation>
     </message>
 </context>
 <context>
@@ -228,6 +269,73 @@
     <message>
         <source>Could not read the screenshot returned by the system.</source>
         <translation>시스템이 반환한 스크린샷을 읽을 수 없습니다.</translation>
+    </message>
+</context>
+<context>
+    <name>ScrollCaptureView</name>
+    <message>
+        <source>Starting…</source>
+        <translation>시작하는 중…</translation>
+    </message>
+    <message>
+        <source>Too fast. Scroll back up a little.</source>
+        <translation>너무 빠릅니다. 조금 위로 되돌리세요.</translation>
+    </message>
+    <message>
+        <source>Maximum length reached</source>
+        <translation>최대 길이에 도달했습니다</translation>
+    </message>
+    <message>
+        <source>Keep scrolling, then press Done</source>
+        <translation>계속 스크롤한 다음 완료를 누르세요</translation>
+    </message>
+    <message>
+        <source>Scroll down slowly with the mouse wheel</source>
+        <translation>마우스 휠로 천천히 아래로 스크롤하세요</translation>
+    </message>
+    <message>
+        <source>Scroll down slowly: this desktop takes a few pictures per second</source>
+        <translation>천천히 아래로 스크롤하세요. 이 데스크톱은 초당 캡처 수가 적습니다</translation>
+    </message>
+    <message>
+        <source>%1 × %2 px</source>
+        <translation>%1 × %2 px</translation>
+    </message>
+    <message>
+        <source>Scrolling capture</source>
+        <translation>스크롤 캡처</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Back to the editor</source>
+        <translation>편집기로 돌아가기</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>완료</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>복사</translation>
+    </message>
+    <message>
+        <source>Copy to clipboard</source>
+        <translation>클립보드에 복사</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>저장</translation>
+    </message>
+    <message>
+        <source>Save as…</source>
+        <translation>다른 이름으로 저장…</translation>
+    </message>
+    <message>
+        <source>Discard</source>
+        <translation>버리기</translation>
     </message>
 </context>
 <context>
@@ -273,8 +381,48 @@
         <translation>도구 모음</translation>
     </message>
     <message>
+        <source>Light rendering</source>
+        <translation>가벼운 렌더링</translation>
+    </message>
+    <message>
+        <source>Restart Flash Print to apply.</source>
+        <translation>적용하려면 Flash Print를 다시 시작하세요.</translation>
+    </message>
+    <message>
+        <source>Draws with the processor instead of the graphics card. For older computers or graphics problems.</source>
+        <translation>그래픽 카드 대신 프로세서로 그립니다. 오래된 컴퓨터나 그래픽 문제가 있을 때 사용하세요.</translation>
+    </message>
+    <message>
+        <source>Restart now</source>
+        <translation>지금 다시 시작</translation>
+    </message>
+    <message>
+        <source>Choose the buttons that appear after you select an area. Hidden tools keep their keyboard shortcuts.</source>
+        <translation>영역을 선택한 뒤 나타날 버튼을 고르세요. 숨긴 도구도 키보드 단축키는 그대로 쓸 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Drag the buttons in the preview to change their order. Restore default brings back the original buttons and order.</source>
+        <translation>미리보기의 버튼을 끌어서 순서를 바꾸세요. 기본값 복원을 누르면 원래 버튼과 순서로 돌아갑니다.</translation>
+    </message>
+    <message>
+        <source>Restore default</source>
+        <translation>기본값 복원</translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <translation>모두 표시</translation>
+    </message>
+    <message>
+        <source>Without these buttons, areas are always rectangles.</source>
+        <translation>이 버튼들이 없으면 영역은 항상 직사각형입니다.</translation>
+    </message>
+    <message>
         <source>Appearance</source>
         <translation>모양</translation>
+    </message>
+    <message>
+        <source>Toolbar colors</source>
+        <translation>도구 모음 색상</translation>
     </message>
     <message>
         <source>Automatic picks light or dark from what's behind the toolbar.</source>
@@ -517,6 +665,14 @@
         <translation>스크린샷 저장 위치 선택</translation>
     </message>
     <message>
+        <source>Drag to move</source>
+        <translation>끌어서 이동</translation>
+    </message>
+    <message>
+        <source>Copy or Save must stay on the toolbar.</source>
+        <translation>복사 또는 저장 중 하나는 도구 모음에 있어야 합니다.</translation>
+    </message>
+    <message>
         <source>System default</source>
         <translation>시스템 기본값</translation>
     </message>
@@ -691,6 +847,10 @@
         <translation>번호 단계</translation>
     </message>
     <message>
+        <source>Line</source>
+        <translation>직선</translation>
+    </message>
+    <message>
         <source>Pick a drawing tool to see its options.</source>
         <translation>그리기 도구를 선택하면 옵션이 표시됩니다.</translation>
     </message>
@@ -698,40 +858,47 @@
 <context>
     <name>Toolbar</name>
     <message>
-        <source>Move &amp; resize</source>
-        <translation>이동 및 크기 조절</translation>
+        <source>Double-click for options</source>
+        <translation>두 번 클릭해 옵션 보기</translation>
     </message>
     <message>
-        <source>Arrow</source>
-        <translation>화살표</translation>
+        <source>Customize toolbar…</source>
+        <translation>도구 모음 사용자 지정…</translation>
     </message>
     <message>
-        <source>Text</source>
-        <translation>텍스트</translation>
+        <source>Pick a color</source>
+        <translation>색 선택</translation>
     </message>
     <message>
-        <source>Rectangle</source>
-        <translation>사각형</translation>
+        <source>More options</source>
+        <translation>옵션 더 보기</translation>
     </message>
     <message>
-        <source>Ellipse</source>
-        <translation>타원</translation>
+        <source>Or double-click a tool</source>
+        <translation>또는 도구를 두 번 클릭</translation>
+    </message>
+</context>
+<context>
+    <name>ToolbarCatalog</name>
+    <message>
+        <source>Region shapes</source>
+        <translation>영역 모양</translation>
     </message>
     <message>
-        <source>Pen</source>
-        <translation>펜</translation>
+        <source>Drawing tools</source>
+        <translation>그리기 도구</translation>
     </message>
     <message>
-        <source>Highlighter</source>
-        <translation>형광펜</translation>
+        <source>History</source>
+        <translation>기록</translation>
     </message>
     <message>
-        <source>Pixelate</source>
-        <translation>모자이크</translation>
+        <source>Capture</source>
+        <translation>캡처</translation>
     </message>
     <message>
-        <source>Numbered step</source>
-        <translation>번호 단계</translation>
+        <source>Actions</source>
+        <translation>동작</translation>
     </message>
     <message>
         <source>Rectangle region</source>
@@ -754,8 +921,44 @@
         <translation>점을 클릭하고, 두 번 클릭해 닫기</translation>
     </message>
     <message>
-        <source>Double-click for options</source>
-        <translation>두 번 클릭해 옵션 보기</translation>
+        <source>Move &amp; resize</source>
+        <translation>이동 및 크기 조절</translation>
+    </message>
+    <message>
+        <source>Arrow</source>
+        <translation>화살표</translation>
+    </message>
+    <message>
+        <source>Line</source>
+        <translation>직선</translation>
+    </message>
+    <message>
+        <source>Pen</source>
+        <translation>펜</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>텍스트</translation>
+    </message>
+    <message>
+        <source>Rectangle</source>
+        <translation>사각형</translation>
+    </message>
+    <message>
+        <source>Ellipse</source>
+        <translation>타원</translation>
+    </message>
+    <message>
+        <source>Highlighter</source>
+        <translation>형광펜</translation>
+    </message>
+    <message>
+        <source>Pixelate</source>
+        <translation>모자이크</translation>
+    </message>
+    <message>
+        <source>Numbered step</source>
+        <translation>번호 단계</translation>
     </message>
     <message>
         <source>Undo</source>
@@ -764,6 +967,14 @@
     <message>
         <source>Redo</source>
         <translation>다시 실행</translation>
+    </message>
+    <message>
+        <source>Scrolling capture</source>
+        <translation>스크롤 캡처</translation>
+    </message>
+    <message>
+        <source>Scroll the page to capture more than fits on screen</source>
+        <translation>화면에 다 담기지 않는 부분까지 페이지를 스크롤해서 캡처하세요</translation>
     </message>
     <message>
         <source>Settings</source>
@@ -788,18 +999,6 @@
     <message>
         <source>Copy to clipboard</source>
         <translation>클립보드에 복사</translation>
-    </message>
-    <message>
-        <source>Pick a color</source>
-        <translation>색 선택</translation>
-    </message>
-    <message>
-        <source>More options</source>
-        <translation>옵션 더 보기</translation>
-    </message>
-    <message>
-        <source>Or double-click a tool</source>
-        <translation>또는 도구를 두 번 클릭</translation>
     </message>
 </context>
 <context>

@@ -4,6 +4,10 @@
 <context>
     <name>Application</name>
     <message>
+        <source>Scrolling capture stopped: %1</source>
+        <translation>Capture défilante interrompue : %1</translation>
+    </message>
+    <message>
         <source>Capture area</source>
         <translation>Capturer une zone</translation>
     </message>
@@ -129,12 +133,23 @@
         <translation>Impossible d’enregistrer l’image dans
 %1</translation>
     </message>
+    <message>
+        <source>Scrolling capture needs a desktop compositor (on X11, for example picom).</source>
+        <translation>La capture défilante nécessite un compositeur de bureau (sous X11, par exemple picom).</translation>
+    </message>
 </context>
 <context>
     <name>GnomeShortcut</name>
     <message>
         <source>gsettings was not found.</source>
         <translation>gsettings est introuvable.</translation>
+    </message>
+</context>
+<context>
+    <name>GrabFrameSource</name>
+    <message>
+        <source>Could not grab the screen.</source>
+        <translation>Impossible de capturer l’écran.</translation>
     </message>
 </context>
 <context>
@@ -187,8 +202,8 @@
         <translation>Choisissez &lt;b&gt;Autoriser&lt;/b&gt; dans la fenêtre du système qui vient de s’ouvrir.</translation>
     </message>
     <message>
-        <source>The system didn't grant permission. Click &lt;b&gt;Try again&lt;/b&gt; and choose &lt;b&gt;Allow&lt;/b&gt; when the system asks. You can change it later in your system's Privacy settings.</source>
-        <translation>Le système n’a pas accordé l’autorisation. Cliquez sur &lt;b&gt;Réessayer&lt;/b&gt; et choisissez &lt;b&gt;Autoriser&lt;/b&gt; quand le système le demande. Vous pourrez le modifier plus tard dans les paramètres de confidentialité du système.</translation>
+        <source>The system refused without asking. Click &lt;b&gt;Try again&lt;/b&gt; and choose &lt;b&gt;Allow&lt;/b&gt; if it asks. If it keeps refusing, quit Flash Print and open it from the app menu (not from a terminal), then try again.</source>
+        <translation>Le système a refusé sans demander. Cliquez sur &lt;b&gt;Réessayer&lt;/b&gt; et choisissez &lt;b&gt;Autoriser&lt;/b&gt; s’il le demande. S’il refuse encore, quittez Flash Print, ouvrez-le depuis le menu des applications (pas depuis un terminal), puis réessayez.</translation>
     </message>
     <message>
         <source>Your system asks once whether Flash Print may take screenshots. Click &lt;b&gt;Allow&lt;/b&gt;, then confirm in the system window. You won't be asked again.</source>
@@ -205,6 +220,32 @@
     <message>
         <source>Allow</source>
         <translation>Autoriser</translation>
+    </message>
+</context>
+<context>
+    <name>PipeWireFrameSource</name>
+    <message>
+        <source>Share the screen that contains the selected area.</source>
+        <translation>Partagez l’écran qui contient la zone sélectionnée.</translation>
+    </message>
+    <message>
+        <source>Could not start screen sharing.</source>
+        <translation>Impossible de démarrer le partage d’écran.</translation>
+    </message>
+    <message>
+        <source>Screen sharing was cancelled.</source>
+        <translation>Le partage d’écran a été annulé.</translation>
+    </message>
+    <message>
+        <source>Could not connect to PipeWire.</source>
+        <translation>Impossible de se connecter à PipeWire.</translation>
+    </message>
+</context>
+<context>
+    <name>PortalShotFrameSource</name>
+    <message>
+        <source>Screen capture permission was denied.</source>
+        <translation>L’autorisation de capture d’écran a été refusée.</translation>
     </message>
 </context>
 <context>
@@ -228,6 +269,73 @@
     <message>
         <source>Could not read the screenshot returned by the system.</source>
         <translation>Impossible de lire la capture renvoyée par le système.</translation>
+    </message>
+</context>
+<context>
+    <name>ScrollCaptureView</name>
+    <message>
+        <source>Starting…</source>
+        <translation>Démarrage…</translation>
+    </message>
+    <message>
+        <source>Too fast. Scroll back up a little.</source>
+        <translation>Trop rapide. Remontez un peu.</translation>
+    </message>
+    <message>
+        <source>Maximum length reached</source>
+        <translation>Longueur maximale atteinte</translation>
+    </message>
+    <message>
+        <source>Keep scrolling, then press Done</source>
+        <translation>Continuez à faire défiler, puis appuyez sur Terminé</translation>
+    </message>
+    <message>
+        <source>Scroll down slowly with the mouse wheel</source>
+        <translation>Faites défiler lentement vers le bas avec la molette</translation>
+    </message>
+    <message>
+        <source>Scroll down slowly: this desktop takes a few pictures per second</source>
+        <translation>Faites défiler lentement : ce bureau prend peu d’images par seconde</translation>
+    </message>
+    <message>
+        <source>%1 × %2 px</source>
+        <translation>%1 × %2 px</translation>
+    </message>
+    <message>
+        <source>Scrolling capture</source>
+        <translation>Capture défilante</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Back to the editor</source>
+        <translation>Retour à l’éditeur</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Terminé</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copier</translation>
+    </message>
+    <message>
+        <source>Copy to clipboard</source>
+        <translation>Copier dans le presse-papiers</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>Save as…</source>
+        <translation>Enregistrer sous…</translation>
+    </message>
+    <message>
+        <source>Discard</source>
+        <translation>Abandonner</translation>
     </message>
 </context>
 <context>
@@ -273,8 +381,48 @@
         <translation>Barre d’outils</translation>
     </message>
     <message>
+        <source>Light rendering</source>
+        <translation>Rendu léger</translation>
+    </message>
+    <message>
+        <source>Restart Flash Print to apply.</source>
+        <translation>Redémarrez Flash Print pour appliquer.</translation>
+    </message>
+    <message>
+        <source>Draws with the processor instead of the graphics card. For older computers or graphics problems.</source>
+        <translation>Dessine avec le processeur au lieu de la carte graphique. Pour les ordinateurs anciens ou les problèmes graphiques.</translation>
+    </message>
+    <message>
+        <source>Restart now</source>
+        <translation>Redémarrer maintenant</translation>
+    </message>
+    <message>
+        <source>Choose the buttons that appear after you select an area. Hidden tools keep their keyboard shortcuts.</source>
+        <translation>Choisissez les boutons qui apparaissent après avoir sélectionné une zone. Les outils masqués gardent leurs raccourcis clavier.</translation>
+    </message>
+    <message>
+        <source>Drag the buttons in the preview to change their order. Restore default brings back the original buttons and order.</source>
+        <translation>Faites glisser les boutons de l’aperçu pour changer leur ordre. Rétablir par défaut remet les boutons et l’ordre d’origine.</translation>
+    </message>
+    <message>
+        <source>Restore default</source>
+        <translation>Rétablir par défaut</translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <translation>Tout afficher</translation>
+    </message>
+    <message>
+        <source>Without these buttons, areas are always rectangles.</source>
+        <translation>Sans ces boutons, les zones sont toujours rectangulaires.</translation>
+    </message>
+    <message>
         <source>Appearance</source>
         <translation>Apparence</translation>
+    </message>
+    <message>
+        <source>Toolbar colors</source>
+        <translation>Couleurs de la barre</translation>
     </message>
     <message>
         <source>Automatic picks light or dark from what's behind the toolbar.</source>
@@ -517,6 +665,14 @@
         <translation>Choisissez où enregistrer les captures</translation>
     </message>
     <message>
+        <source>Drag to move</source>
+        <translation>Faites glisser pour déplacer</translation>
+    </message>
+    <message>
+        <source>Copy or Save must stay on the toolbar.</source>
+        <translation>Copier ou Enregistrer doit rester dans la barre.</translation>
+    </message>
+    <message>
         <source>System default</source>
         <translation>Langue du système</translation>
     </message>
@@ -691,6 +847,10 @@
         <translation>Étape numérotée</translation>
     </message>
     <message>
+        <source>Line</source>
+        <translation>Ligne</translation>
+    </message>
+    <message>
         <source>Pick a drawing tool to see its options.</source>
         <translation>Choisissez un outil de dessin pour voir ses options.</translation>
     </message>
@@ -698,40 +858,47 @@
 <context>
     <name>Toolbar</name>
     <message>
-        <source>Move &amp; resize</source>
-        <translation>Déplacer et redimensionner</translation>
+        <source>Double-click for options</source>
+        <translation>Double-cliquez pour les options</translation>
     </message>
     <message>
-        <source>Arrow</source>
-        <translation>Flèche</translation>
+        <source>Customize toolbar…</source>
+        <translation>Personnaliser la barre…</translation>
     </message>
     <message>
-        <source>Text</source>
-        <translation>Texte</translation>
+        <source>Pick a color</source>
+        <translation>Choisir une couleur</translation>
     </message>
     <message>
-        <source>Rectangle</source>
-        <translation>Rectangle</translation>
+        <source>More options</source>
+        <translation>Plus d’options</translation>
     </message>
     <message>
-        <source>Ellipse</source>
-        <translation>Ellipse</translation>
+        <source>Or double-click a tool</source>
+        <translation>Ou double-cliquez sur un outil</translation>
+    </message>
+</context>
+<context>
+    <name>ToolbarCatalog</name>
+    <message>
+        <source>Region shapes</source>
+        <translation>Formes de zone</translation>
     </message>
     <message>
-        <source>Pen</source>
-        <translation>Stylo</translation>
+        <source>Drawing tools</source>
+        <translation>Outils de dessin</translation>
     </message>
     <message>
-        <source>Highlighter</source>
-        <translation>Surligneur</translation>
+        <source>History</source>
+        <translation>Historique</translation>
     </message>
     <message>
-        <source>Pixelate</source>
-        <translation>Pixeliser</translation>
+        <source>Capture</source>
+        <translation>Capture</translation>
     </message>
     <message>
-        <source>Numbered step</source>
-        <translation>Étape numérotée</translation>
+        <source>Actions</source>
+        <translation>Actions</translation>
     </message>
     <message>
         <source>Rectangle region</source>
@@ -754,8 +921,44 @@
         <translation>Cliquez des points, double-cliquez pour fermer</translation>
     </message>
     <message>
-        <source>Double-click for options</source>
-        <translation>Double-cliquez pour les options</translation>
+        <source>Move &amp; resize</source>
+        <translation>Déplacer et redimensionner</translation>
+    </message>
+    <message>
+        <source>Arrow</source>
+        <translation>Flèche</translation>
+    </message>
+    <message>
+        <source>Line</source>
+        <translation>Ligne</translation>
+    </message>
+    <message>
+        <source>Pen</source>
+        <translation>Stylo</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>Texte</translation>
+    </message>
+    <message>
+        <source>Rectangle</source>
+        <translation>Rectangle</translation>
+    </message>
+    <message>
+        <source>Ellipse</source>
+        <translation>Ellipse</translation>
+    </message>
+    <message>
+        <source>Highlighter</source>
+        <translation>Surligneur</translation>
+    </message>
+    <message>
+        <source>Pixelate</source>
+        <translation>Pixeliser</translation>
+    </message>
+    <message>
+        <source>Numbered step</source>
+        <translation>Étape numérotée</translation>
     </message>
     <message>
         <source>Undo</source>
@@ -764,6 +967,14 @@
     <message>
         <source>Redo</source>
         <translation>Rétablir</translation>
+    </message>
+    <message>
+        <source>Scrolling capture</source>
+        <translation>Capture défilante</translation>
+    </message>
+    <message>
+        <source>Scroll the page to capture more than fits on screen</source>
+        <translation>Faites défiler la page pour capturer plus que ce qui tient à l’écran</translation>
     </message>
     <message>
         <source>Settings</source>
@@ -788,18 +999,6 @@
     <message>
         <source>Copy to clipboard</source>
         <translation>Copier dans le presse-papiers</translation>
-    </message>
-    <message>
-        <source>Pick a color</source>
-        <translation>Choisir une couleur</translation>
-    </message>
-    <message>
-        <source>More options</source>
-        <translation>Plus d’options</translation>
-    </message>
-    <message>
-        <source>Or double-click a tool</source>
-        <translation>Ou double-cliquez sur un outil</translation>
     </message>
 </context>
 <context>

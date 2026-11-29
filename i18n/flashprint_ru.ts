@@ -4,6 +4,10 @@
 <context>
     <name>Application</name>
     <message>
+        <source>Scrolling capture stopped: %1</source>
+        <translation>Снимок с прокруткой остановлен: %1</translation>
+    </message>
+    <message>
         <source>Capture area</source>
         <translation>Снимок области</translation>
     </message>
@@ -129,12 +133,23 @@
         <translation>Не удалось сохранить изображение в
 %1</translation>
     </message>
+    <message>
+        <source>Scrolling capture needs a desktop compositor (on X11, for example picom).</source>
+        <translation>Для снимка с прокруткой нужен композитный менеджер (в X11, например, picom).</translation>
+    </message>
 </context>
 <context>
     <name>GnomeShortcut</name>
     <message>
         <source>gsettings was not found.</source>
         <translation>gsettings не найден.</translation>
+    </message>
+</context>
+<context>
+    <name>GrabFrameSource</name>
+    <message>
+        <source>Could not grab the screen.</source>
+        <translation>Не удалось захватить экран.</translation>
     </message>
 </context>
 <context>
@@ -187,8 +202,8 @@
         <translation>Выберите &lt;b&gt;Разрешить&lt;/b&gt; в только что открывшемся системном окне.</translation>
     </message>
     <message>
-        <source>The system didn't grant permission. Click &lt;b&gt;Try again&lt;/b&gt; and choose &lt;b&gt;Allow&lt;/b&gt; when the system asks. You can change it later in your system's Privacy settings.</source>
-        <translation>Система не выдала разрешение. Нажмите &lt;b&gt;Повторить&lt;/b&gt; и выберите &lt;b&gt;Разрешить&lt;/b&gt;, когда система спросит. Это можно изменить позже в настройках конфиденциальности системы.</translation>
+        <source>The system refused without asking. Click &lt;b&gt;Try again&lt;/b&gt; and choose &lt;b&gt;Allow&lt;/b&gt; if it asks. If it keeps refusing, quit Flash Print and open it from the app menu (not from a terminal), then try again.</source>
+        <translation>Система отказала, не спросив. Нажмите &lt;b&gt;Повторить&lt;/b&gt; и выберите &lt;b&gt;Разрешить&lt;/b&gt;, если она спросит. Если отказ повторяется, закройте Flash Print, откройте его из меню приложений (не из терминала) и попробуйте снова.</translation>
     </message>
     <message>
         <source>Your system asks once whether Flash Print may take screenshots. Click &lt;b&gt;Allow&lt;/b&gt;, then confirm in the system window. You won't be asked again.</source>
@@ -205,6 +220,32 @@
     <message>
         <source>Allow</source>
         <translation>Разрешить</translation>
+    </message>
+</context>
+<context>
+    <name>PipeWireFrameSource</name>
+    <message>
+        <source>Share the screen that contains the selected area.</source>
+        <translation>Выберите экран, на котором находится выделенная область.</translation>
+    </message>
+    <message>
+        <source>Could not start screen sharing.</source>
+        <translation>Не удалось начать демонстрацию экрана.</translation>
+    </message>
+    <message>
+        <source>Screen sharing was cancelled.</source>
+        <translation>Демонстрация экрана отменена.</translation>
+    </message>
+    <message>
+        <source>Could not connect to PipeWire.</source>
+        <translation>Не удалось подключиться к PipeWire.</translation>
+    </message>
+</context>
+<context>
+    <name>PortalShotFrameSource</name>
+    <message>
+        <source>Screen capture permission was denied.</source>
+        <translation>Доступ к захвату экрана запрещён.</translation>
     </message>
 </context>
 <context>
@@ -228,6 +269,73 @@
     <message>
         <source>Could not read the screenshot returned by the system.</source>
         <translation>Не удалось прочитать снимок, полученный от системы.</translation>
+    </message>
+</context>
+<context>
+    <name>ScrollCaptureView</name>
+    <message>
+        <source>Starting…</source>
+        <translation>Запуск…</translation>
+    </message>
+    <message>
+        <source>Too fast. Scroll back up a little.</source>
+        <translation>Слишком быстро. Прокрутите немного назад.</translation>
+    </message>
+    <message>
+        <source>Maximum length reached</source>
+        <translation>Достигнута максимальная длина</translation>
+    </message>
+    <message>
+        <source>Keep scrolling, then press Done</source>
+        <translation>Продолжайте прокручивать, затем нажмите «Готово»</translation>
+    </message>
+    <message>
+        <source>Scroll down slowly with the mouse wheel</source>
+        <translation>Медленно прокручивайте вниз колёсиком мыши</translation>
+    </message>
+    <message>
+        <source>Scroll down slowly: this desktop takes a few pictures per second</source>
+        <translation>Прокручивайте медленно: эта среда делает лишь несколько снимков в секунду</translation>
+    </message>
+    <message>
+        <source>%1 × %2 px</source>
+        <translation>%1 × %2 пикс.</translation>
+    </message>
+    <message>
+        <source>Scrolling capture</source>
+        <translation>Снимок с прокруткой</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Back to the editor</source>
+        <translation>Назад в редактор</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Готово</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Копировать</translation>
+    </message>
+    <message>
+        <source>Copy to clipboard</source>
+        <translation>Копировать в буфер обмена</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Сохранить</translation>
+    </message>
+    <message>
+        <source>Save as…</source>
+        <translation>Сохранить как…</translation>
+    </message>
+    <message>
+        <source>Discard</source>
+        <translation>Отменить</translation>
     </message>
 </context>
 <context>
@@ -273,8 +381,48 @@
         <translation>Панель инструментов</translation>
     </message>
     <message>
+        <source>Light rendering</source>
+        <translation>Облегчённая отрисовка</translation>
+    </message>
+    <message>
+        <source>Restart Flash Print to apply.</source>
+        <translation>Перезапустите Flash Print, чтобы применить.</translation>
+    </message>
+    <message>
+        <source>Draws with the processor instead of the graphics card. For older computers or graphics problems.</source>
+        <translation>Отрисовка процессором вместо видеокарты. Для старых компьютеров или проблем с графикой.</translation>
+    </message>
+    <message>
+        <source>Restart now</source>
+        <translation>Перезапустить</translation>
+    </message>
+    <message>
+        <source>Choose the buttons that appear after you select an area. Hidden tools keep their keyboard shortcuts.</source>
+        <translation>Выберите кнопки, которые появляются после выделения области. Скрытые инструменты сохраняют свои сочетания клавиш.</translation>
+    </message>
+    <message>
+        <source>Drag the buttons in the preview to change their order. Restore default brings back the original buttons and order.</source>
+        <translation>Перетаскивайте кнопки в предпросмотре, чтобы изменить их порядок. «Восстановить по умолчанию» вернёт исходные кнопки и порядок.</translation>
+    </message>
+    <message>
+        <source>Restore default</source>
+        <translation>Восстановить по умолчанию</translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <translation>Показать все</translation>
+    </message>
+    <message>
+        <source>Without these buttons, areas are always rectangles.</source>
+        <translation>Без этих кнопок области всегда прямоугольные.</translation>
+    </message>
+    <message>
         <source>Appearance</source>
         <translation>Оформление</translation>
+    </message>
+    <message>
+        <source>Toolbar colors</source>
+        <translation>Цвета панели</translation>
     </message>
     <message>
         <source>Automatic picks light or dark from what's behind the toolbar.</source>
@@ -517,6 +665,14 @@
         <translation>Выберите, куда сохранять снимки</translation>
     </message>
     <message>
+        <source>Drag to move</source>
+        <translation>Перетащите, чтобы переместить</translation>
+    </message>
+    <message>
+        <source>Copy or Save must stay on the toolbar.</source>
+        <translation>«Копировать» или «Сохранить» должна остаться на панели.</translation>
+    </message>
+    <message>
         <source>System default</source>
         <translation>Как в системе</translation>
     </message>
@@ -691,6 +847,10 @@
         <translation>Шаг с номером</translation>
     </message>
     <message>
+        <source>Line</source>
+        <translation>Линия</translation>
+    </message>
+    <message>
         <source>Pick a drawing tool to see its options.</source>
         <translation>Выберите инструмент рисования, чтобы увидеть его параметры.</translation>
     </message>
@@ -698,40 +858,47 @@
 <context>
     <name>Toolbar</name>
     <message>
-        <source>Move &amp; resize</source>
-        <translation>Переместить и изменить размер</translation>
+        <source>Double-click for options</source>
+        <translation>Двойной щелчок — параметры</translation>
     </message>
     <message>
-        <source>Arrow</source>
-        <translation>Стрелка</translation>
+        <source>Customize toolbar…</source>
+        <translation>Настроить панель…</translation>
     </message>
     <message>
-        <source>Text</source>
-        <translation>Текст</translation>
+        <source>Pick a color</source>
+        <translation>Выбрать цвет</translation>
     </message>
     <message>
-        <source>Rectangle</source>
-        <translation>Прямоугольник</translation>
+        <source>More options</source>
+        <translation>Другие параметры</translation>
     </message>
     <message>
-        <source>Ellipse</source>
-        <translation>Эллипс</translation>
+        <source>Or double-click a tool</source>
+        <translation>Или дважды щёлкните по инструменту</translation>
+    </message>
+</context>
+<context>
+    <name>ToolbarCatalog</name>
+    <message>
+        <source>Region shapes</source>
+        <translation>Формы области</translation>
     </message>
     <message>
-        <source>Pen</source>
-        <translation>Перо</translation>
+        <source>Drawing tools</source>
+        <translation>Инструменты рисования</translation>
     </message>
     <message>
-        <source>Highlighter</source>
-        <translation>Маркер</translation>
+        <source>History</source>
+        <translation>История</translation>
     </message>
     <message>
-        <source>Pixelate</source>
-        <translation>Пикселизация</translation>
+        <source>Capture</source>
+        <translation>Снимок</translation>
     </message>
     <message>
-        <source>Numbered step</source>
-        <translation>Шаг с номером</translation>
+        <source>Actions</source>
+        <translation>Действия</translation>
     </message>
     <message>
         <source>Rectangle region</source>
@@ -754,8 +921,44 @@
         <translation>Щёлкайте по точкам, двойной щелчок — замкнуть</translation>
     </message>
     <message>
-        <source>Double-click for options</source>
-        <translation>Двойной щелчок — параметры</translation>
+        <source>Move &amp; resize</source>
+        <translation>Переместить и изменить размер</translation>
+    </message>
+    <message>
+        <source>Arrow</source>
+        <translation>Стрелка</translation>
+    </message>
+    <message>
+        <source>Line</source>
+        <translation>Линия</translation>
+    </message>
+    <message>
+        <source>Pen</source>
+        <translation>Перо</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>Текст</translation>
+    </message>
+    <message>
+        <source>Rectangle</source>
+        <translation>Прямоугольник</translation>
+    </message>
+    <message>
+        <source>Ellipse</source>
+        <translation>Эллипс</translation>
+    </message>
+    <message>
+        <source>Highlighter</source>
+        <translation>Маркер</translation>
+    </message>
+    <message>
+        <source>Pixelate</source>
+        <translation>Пикселизация</translation>
+    </message>
+    <message>
+        <source>Numbered step</source>
+        <translation>Шаг с номером</translation>
     </message>
     <message>
         <source>Undo</source>
@@ -764,6 +967,14 @@
     <message>
         <source>Redo</source>
         <translation>Повторить</translation>
+    </message>
+    <message>
+        <source>Scrolling capture</source>
+        <translation>Снимок с прокруткой</translation>
+    </message>
+    <message>
+        <source>Scroll the page to capture more than fits on screen</source>
+        <translation>Прокручивайте страницу, чтобы снять больше, чем помещается на экране</translation>
     </message>
     <message>
         <source>Settings</source>
@@ -788,18 +999,6 @@
     <message>
         <source>Copy to clipboard</source>
         <translation>Копировать в буфер обмена</translation>
-    </message>
-    <message>
-        <source>Pick a color</source>
-        <translation>Выбрать цвет</translation>
-    </message>
-    <message>
-        <source>More options</source>
-        <translation>Другие параметры</translation>
-    </message>
-    <message>
-        <source>Or double-click a tool</source>
-        <translation>Или дважды щёлкните по инструменту</translation>
     </message>
 </context>
 <context>

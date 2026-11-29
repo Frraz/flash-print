@@ -4,6 +4,10 @@
 <context>
     <name>Application</name>
     <message>
+        <source>Scrolling capture stopped: %1</source>
+        <translation>スクロールキャプチャが停止しました：%1</translation>
+    </message>
+    <message>
         <source>Capture area</source>
         <translation>範囲をキャプチャ</translation>
     </message>
@@ -129,12 +133,23 @@
         <translation>画像を保存できませんでした:
 %1</translation>
     </message>
+    <message>
+        <source>Scrolling capture needs a desktop compositor (on X11, for example picom).</source>
+        <translation>スクロールキャプチャにはデスクトップのコンポジターが必要です（X11 では picom など）。</translation>
+    </message>
 </context>
 <context>
     <name>GnomeShortcut</name>
     <message>
         <source>gsettings was not found.</source>
         <translation>gsettings が見つかりません。</translation>
+    </message>
+</context>
+<context>
+    <name>GrabFrameSource</name>
+    <message>
+        <source>Could not grab the screen.</source>
+        <translation>画面を取得できませんでした。</translation>
     </message>
 </context>
 <context>
@@ -187,8 +202,8 @@
         <translation>開いたシステムのウィンドウで&lt;b&gt;許可&lt;/b&gt;を選んでください。</translation>
     </message>
     <message>
-        <source>The system didn't grant permission. Click &lt;b&gt;Try again&lt;/b&gt; and choose &lt;b&gt;Allow&lt;/b&gt; when the system asks. You can change it later in your system's Privacy settings.</source>
-        <translation>システムが許可しませんでした。&lt;b&gt;もう一度&lt;/b&gt;をクリックし、システムに尋ねられたら&lt;b&gt;許可&lt;/b&gt;を選んでください。あとからシステムのプライバシー設定で変更できます。</translation>
+        <source>The system refused without asking. Click &lt;b&gt;Try again&lt;/b&gt; and choose &lt;b&gt;Allow&lt;/b&gt; if it asks. If it keeps refusing, quit Flash Print and open it from the app menu (not from a terminal), then try again.</source>
+        <translation>システムが確認せずに拒否しました。&lt;b&gt;再試行&lt;/b&gt;をクリックし、確認が表示されたら&lt;b&gt;許可&lt;/b&gt;を選んでください。それでも拒否される場合は、Flash Print を終了してアプリメニューから（ターミナルからではなく）開き直し、もう一度お試しください。</translation>
     </message>
     <message>
         <source>Your system asks once whether Flash Print may take screenshots. Click &lt;b&gt;Allow&lt;/b&gt;, then confirm in the system window. You won't be asked again.</source>
@@ -205,6 +220,32 @@
     <message>
         <source>Allow</source>
         <translation>許可</translation>
+    </message>
+</context>
+<context>
+    <name>PipeWireFrameSource</name>
+    <message>
+        <source>Share the screen that contains the selected area.</source>
+        <translation>選択した範囲がある画面を共有してください。</translation>
+    </message>
+    <message>
+        <source>Could not start screen sharing.</source>
+        <translation>画面共有を開始できませんでした。</translation>
+    </message>
+    <message>
+        <source>Screen sharing was cancelled.</source>
+        <translation>画面共有がキャンセルされました。</translation>
+    </message>
+    <message>
+        <source>Could not connect to PipeWire.</source>
+        <translation>PipeWire に接続できませんでした。</translation>
+    </message>
+</context>
+<context>
+    <name>PortalShotFrameSource</name>
+    <message>
+        <source>Screen capture permission was denied.</source>
+        <translation>画面キャプチャの許可が拒否されました。</translation>
     </message>
 </context>
 <context>
@@ -228,6 +269,73 @@
     <message>
         <source>Could not read the screenshot returned by the system.</source>
         <translation>システムから返されたスクリーンショットを読み込めませんでした。</translation>
+    </message>
+</context>
+<context>
+    <name>ScrollCaptureView</name>
+    <message>
+        <source>Starting…</source>
+        <translation>開始しています…</translation>
+    </message>
+    <message>
+        <source>Too fast. Scroll back up a little.</source>
+        <translation>速すぎます。少し上に戻してください。</translation>
+    </message>
+    <message>
+        <source>Maximum length reached</source>
+        <translation>最大の長さに達しました</translation>
+    </message>
+    <message>
+        <source>Keep scrolling, then press Done</source>
+        <translation>スクロールを続けて、最後に「完了」を押してください</translation>
+    </message>
+    <message>
+        <source>Scroll down slowly with the mouse wheel</source>
+        <translation>マウスホイールでゆっくり下へスクロールしてください</translation>
+    </message>
+    <message>
+        <source>Scroll down slowly: this desktop takes a few pictures per second</source>
+        <translation>ゆっくり下へスクロールしてください：このデスクトップは1秒あたりの撮影枚数が少なめです</translation>
+    </message>
+    <message>
+        <source>%1 × %2 px</source>
+        <translation>%1 × %2 px</translation>
+    </message>
+    <message>
+        <source>Scrolling capture</source>
+        <translation>スクロールキャプチャ</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Back to the editor</source>
+        <translation>エディターに戻る</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>完了</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>コピー</translation>
+    </message>
+    <message>
+        <source>Copy to clipboard</source>
+        <translation>クリップボードにコピー</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Save as…</source>
+        <translation>名前を付けて保存…</translation>
+    </message>
+    <message>
+        <source>Discard</source>
+        <translation>破棄</translation>
     </message>
 </context>
 <context>
@@ -273,8 +381,48 @@
         <translation>ツールバー</translation>
     </message>
     <message>
+        <source>Light rendering</source>
+        <translation>軽量レンダリング</translation>
+    </message>
+    <message>
+        <source>Restart Flash Print to apply.</source>
+        <translation>適用するには Flash Print を再起動してください。</translation>
+    </message>
+    <message>
+        <source>Draws with the processor instead of the graphics card. For older computers or graphics problems.</source>
+        <translation>グラフィックカードの代わりにプロセッサで描画します。古いコンピューターやグラフィックの問題がある場合に。</translation>
+    </message>
+    <message>
+        <source>Restart now</source>
+        <translation>今すぐ再起動</translation>
+    </message>
+    <message>
+        <source>Choose the buttons that appear after you select an area. Hidden tools keep their keyboard shortcuts.</source>
+        <translation>範囲を選択した後に表示するボタンを選びます。非表示のツールもキーボードショートカットは使えます。</translation>
+    </message>
+    <message>
+        <source>Drag the buttons in the preview to change their order. Restore default brings back the original buttons and order.</source>
+        <translation>プレビューのボタンをドラッグすると順番を変えられます。「デフォルトに戻す」で元のボタンと順番に戻ります。</translation>
+    </message>
+    <message>
+        <source>Restore default</source>
+        <translation>デフォルトに戻す</translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <translation>すべて表示</translation>
+    </message>
+    <message>
+        <source>Without these buttons, areas are always rectangles.</source>
+        <translation>これらのボタンがない場合、範囲は常に長方形になります。</translation>
+    </message>
+    <message>
         <source>Appearance</source>
         <translation>外観</translation>
+    </message>
+    <message>
+        <source>Toolbar colors</source>
+        <translation>ツールバーの色</translation>
     </message>
     <message>
         <source>Automatic picks light or dark from what's behind the toolbar.</source>
@@ -517,6 +665,14 @@
         <translation>スクリーンショットの保存先を選択</translation>
     </message>
     <message>
+        <source>Drag to move</source>
+        <translation>ドラッグして移動</translation>
+    </message>
+    <message>
+        <source>Copy or Save must stay on the toolbar.</source>
+        <translation>「コピー」か「保存」はツールバーに残す必要があります。</translation>
+    </message>
+    <message>
         <source>System default</source>
         <translation>システムの既定</translation>
     </message>
@@ -691,6 +847,10 @@
         <translation>番号付きステップ</translation>
     </message>
     <message>
+        <source>Line</source>
+        <translation>直線</translation>
+    </message>
+    <message>
         <source>Pick a drawing tool to see its options.</source>
         <translation>描画ツールを選ぶと、オプションが表示されます。</translation>
     </message>
@@ -698,40 +858,47 @@
 <context>
     <name>Toolbar</name>
     <message>
-        <source>Move &amp; resize</source>
-        <translation>移動とサイズ変更</translation>
+        <source>Double-click for options</source>
+        <translation>ダブルクリックでオプション</translation>
     </message>
     <message>
-        <source>Arrow</source>
-        <translation>矢印</translation>
+        <source>Customize toolbar…</source>
+        <translation>ツールバーをカスタマイズ…</translation>
     </message>
     <message>
-        <source>Text</source>
-        <translation>テキスト</translation>
+        <source>Pick a color</source>
+        <translation>色を選択</translation>
     </message>
     <message>
-        <source>Rectangle</source>
-        <translation>四角形</translation>
+        <source>More options</source>
+        <translation>その他のオプション</translation>
     </message>
     <message>
-        <source>Ellipse</source>
-        <translation>楕円</translation>
+        <source>Or double-click a tool</source>
+        <translation>またはツールをダブルクリック</translation>
+    </message>
+</context>
+<context>
+    <name>ToolbarCatalog</name>
+    <message>
+        <source>Region shapes</source>
+        <translation>範囲の形</translation>
     </message>
     <message>
-        <source>Pen</source>
-        <translation>ペン</translation>
+        <source>Drawing tools</source>
+        <translation>描画ツール</translation>
     </message>
     <message>
-        <source>Highlighter</source>
-        <translation>蛍光ペン</translation>
+        <source>History</source>
+        <translation>履歴</translation>
     </message>
     <message>
-        <source>Pixelate</source>
-        <translation>モザイク</translation>
+        <source>Capture</source>
+        <translation>キャプチャ</translation>
     </message>
     <message>
-        <source>Numbered step</source>
-        <translation>番号付きステップ</translation>
+        <source>Actions</source>
+        <translation>アクション</translation>
     </message>
     <message>
         <source>Rectangle region</source>
@@ -754,8 +921,44 @@
         <translation>点をクリック、ダブルクリックで閉じる</translation>
     </message>
     <message>
-        <source>Double-click for options</source>
-        <translation>ダブルクリックでオプション</translation>
+        <source>Move &amp; resize</source>
+        <translation>移動とサイズ変更</translation>
+    </message>
+    <message>
+        <source>Arrow</source>
+        <translation>矢印</translation>
+    </message>
+    <message>
+        <source>Line</source>
+        <translation>直線</translation>
+    </message>
+    <message>
+        <source>Pen</source>
+        <translation>ペン</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>テキスト</translation>
+    </message>
+    <message>
+        <source>Rectangle</source>
+        <translation>四角形</translation>
+    </message>
+    <message>
+        <source>Ellipse</source>
+        <translation>楕円</translation>
+    </message>
+    <message>
+        <source>Highlighter</source>
+        <translation>蛍光ペン</translation>
+    </message>
+    <message>
+        <source>Pixelate</source>
+        <translation>モザイク</translation>
+    </message>
+    <message>
+        <source>Numbered step</source>
+        <translation>番号付きステップ</translation>
     </message>
     <message>
         <source>Undo</source>
@@ -764,6 +967,14 @@
     <message>
         <source>Redo</source>
         <translation>やり直す</translation>
+    </message>
+    <message>
+        <source>Scrolling capture</source>
+        <translation>スクロールキャプチャ</translation>
+    </message>
+    <message>
+        <source>Scroll the page to capture more than fits on screen</source>
+        <translation>ページをスクロールして画面に収まらない部分もキャプチャします</translation>
     </message>
     <message>
         <source>Settings</source>
@@ -788,18 +999,6 @@
     <message>
         <source>Copy to clipboard</source>
         <translation>クリップボードにコピー</translation>
-    </message>
-    <message>
-        <source>Pick a color</source>
-        <translation>色を選択</translation>
-    </message>
-    <message>
-        <source>More options</source>
-        <translation>その他のオプション</translation>
-    </message>
-    <message>
-        <source>Or double-click a tool</source>
-        <translation>またはツールをダブルクリック</translation>
     </message>
 </context>
 <context>

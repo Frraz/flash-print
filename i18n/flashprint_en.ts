@@ -4,6 +4,10 @@
 <context>
     <name>Application</name>
     <message>
+        <source>Scrolling capture stopped: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Capture area</source>
         <translation type="unfinished"></translation>
     </message>
@@ -128,11 +132,22 @@
 %1</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Scrolling capture needs a desktop compositor (on X11, for example picom).</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>GnomeShortcut</name>
     <message>
         <source>gsettings was not found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GrabFrameSource</name>
+    <message>
+        <source>Could not grab the screen.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -186,7 +201,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The system didn&apos;t grant permission. Click &lt;b&gt;Try again&lt;/b&gt; and choose &lt;b&gt;Allow&lt;/b&gt; when the system asks. You can change it later in your system&apos;s Privacy settings.</source>
+        <source>The system refused without asking. Click &lt;b&gt;Try again&lt;/b&gt; and choose &lt;b&gt;Allow&lt;/b&gt; if it asks. If it keeps refusing, quit Flash Print and open it from the app menu (not from a terminal), then try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -203,6 +218,32 @@
     </message>
     <message>
         <source>Allow</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PipeWireFrameSource</name>
+    <message>
+        <source>Share the screen that contains the selected area.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not start screen sharing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screen sharing was cancelled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not connect to PipeWire.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PortalShotFrameSource</name>
+    <message>
+        <source>Screen capture permission was denied.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -226,6 +267,73 @@
     </message>
     <message>
         <source>Could not read the screenshot returned by the system.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ScrollCaptureView</name>
+    <message>
+        <source>Starting…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Too fast. Scroll back up a little.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Maximum length reached</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep scrolling, then press Done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scroll down slowly with the mouse wheel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scroll down slowly: this desktop takes a few pictures per second</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 × %2 px</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scrolling capture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back to the editor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy to clipboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save as…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Discard</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -272,7 +380,47 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Light rendering</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restart Flash Print to apply.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draws with the processor instead of the graphics card. For older computers or graphics problems.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restart now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the buttons that appear after you select an area. Hidden tools keep their keyboard shortcuts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag the buttons in the preview to change their order. Restore default brings back the original buttons and order.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restore default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Without these buttons, areas are always rectangles.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Appearance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Toolbar colors</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -516,6 +664,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Drag to move</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy or Save must stay on the toolbar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>System default</source>
         <translation type="unfinished"></translation>
     </message>
@@ -690,6 +846,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Pick a drawing tool to see its options.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -697,39 +857,46 @@
 <context>
     <name>Toolbar</name>
     <message>
-        <source>Move &amp; resize</source>
+        <source>Double-click for options</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Arrow</source>
+        <source>Customize toolbar…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Text</source>
+        <source>Pick a color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Rectangle</source>
+        <source>More options</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Ellipse</source>
+        <source>Or double-click a tool</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ToolbarCatalog</name>
+    <message>
+        <source>Region shapes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Pen</source>
+        <source>Drawing tools</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Highlighter</source>
+        <source>History</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Pixelate</source>
+        <source>Capture</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Numbered step</source>
+        <source>Actions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -753,7 +920,43 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Double-click for options</source>
+        <source>Move &amp; resize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Arrow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rectangle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ellipse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Highlighter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pixelate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Numbered step</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -762,6 +965,14 @@
     </message>
     <message>
         <source>Redo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scrolling capture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scroll the page to capture more than fits on screen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -786,18 +997,6 @@
     </message>
     <message>
         <source>Copy to clipboard</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Pick a color</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>More options</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Or double-click a tool</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

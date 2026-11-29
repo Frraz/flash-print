@@ -4,6 +4,10 @@
 <context>
     <name>Application</name>
     <message>
+        <source>Scrolling capture stopped: %1</source>
+        <translation>滚动截图已停止：%1</translation>
+    </message>
+    <message>
         <source>Capture area</source>
         <translation>截取区域</translation>
     </message>
@@ -129,12 +133,23 @@
         <translation>无法将图片保存到
 %1</translation>
     </message>
+    <message>
+        <source>Scrolling capture needs a desktop compositor (on X11, for example picom).</source>
+        <translation>滚动截图需要桌面合成器（在 X11 上，例如 picom）。</translation>
+    </message>
 </context>
 <context>
     <name>GnomeShortcut</name>
     <message>
         <source>gsettings was not found.</source>
         <translation>未找到 gsettings。</translation>
+    </message>
+</context>
+<context>
+    <name>GrabFrameSource</name>
+    <message>
+        <source>Could not grab the screen.</source>
+        <translation>无法截取屏幕。</translation>
     </message>
 </context>
 <context>
@@ -187,8 +202,8 @@
         <translation>请在刚打开的系统窗口中选择&lt;b&gt;允许&lt;/b&gt;。</translation>
     </message>
     <message>
-        <source>The system didn't grant permission. Click &lt;b&gt;Try again&lt;/b&gt; and choose &lt;b&gt;Allow&lt;/b&gt; when the system asks. You can change it later in your system's Privacy settings.</source>
-        <translation>系统未授予权限。请点击&lt;b&gt;重试&lt;/b&gt;，并在系统询问时选择&lt;b&gt;允许&lt;/b&gt;。之后可以在系统的隐私设置中更改。</translation>
+        <source>The system refused without asking. Click &lt;b&gt;Try again&lt;/b&gt; and choose &lt;b&gt;Allow&lt;/b&gt; if it asks. If it keeps refusing, quit Flash Print and open it from the app menu (not from a terminal), then try again.</source>
+        <translation>系统未询问就拒绝了。点击&lt;b&gt;重试&lt;/b&gt;，如果系统询问，请选择&lt;b&gt;允许&lt;/b&gt;。如果仍被拒绝，请退出 Flash Print，从应用菜单（而不是终端）打开它，然后重试。</translation>
     </message>
     <message>
         <source>Your system asks once whether Flash Print may take screenshots. Click &lt;b&gt;Allow&lt;/b&gt;, then confirm in the system window. You won't be asked again.</source>
@@ -205,6 +220,32 @@
     <message>
         <source>Allow</source>
         <translation>允许</translation>
+    </message>
+</context>
+<context>
+    <name>PipeWireFrameSource</name>
+    <message>
+        <source>Share the screen that contains the selected area.</source>
+        <translation>请共享包含所选区域的屏幕。</translation>
+    </message>
+    <message>
+        <source>Could not start screen sharing.</source>
+        <translation>无法开始屏幕共享。</translation>
+    </message>
+    <message>
+        <source>Screen sharing was cancelled.</source>
+        <translation>屏幕共享已取消。</translation>
+    </message>
+    <message>
+        <source>Could not connect to PipeWire.</source>
+        <translation>无法连接到 PipeWire。</translation>
+    </message>
+</context>
+<context>
+    <name>PortalShotFrameSource</name>
+    <message>
+        <source>Screen capture permission was denied.</source>
+        <translation>截屏权限被拒绝。</translation>
     </message>
 </context>
 <context>
@@ -228,6 +269,73 @@
     <message>
         <source>Could not read the screenshot returned by the system.</source>
         <translation>无法读取系统返回的截图。</translation>
+    </message>
+</context>
+<context>
+    <name>ScrollCaptureView</name>
+    <message>
+        <source>Starting…</source>
+        <translation>正在启动…</translation>
+    </message>
+    <message>
+        <source>Too fast. Scroll back up a little.</source>
+        <translation>太快了，请向上滚回一点。</translation>
+    </message>
+    <message>
+        <source>Maximum length reached</source>
+        <translation>已达到最大长度</translation>
+    </message>
+    <message>
+        <source>Keep scrolling, then press Done</source>
+        <translation>继续滚动，然后点击“完成”</translation>
+    </message>
+    <message>
+        <source>Scroll down slowly with the mouse wheel</source>
+        <translation>用鼠标滚轮缓慢向下滚动</translation>
+    </message>
+    <message>
+        <source>Scroll down slowly: this desktop takes a few pictures per second</source>
+        <translation>请缓慢向下滚动：此桌面每秒只能截取少量画面</translation>
+    </message>
+    <message>
+        <source>%1 × %2 px</source>
+        <translation>%1 × %2 像素</translation>
+    </message>
+    <message>
+        <source>Scrolling capture</source>
+        <translation>滚动截图</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Back to the editor</source>
+        <translation>返回编辑器</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>完成</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>复制</translation>
+    </message>
+    <message>
+        <source>Copy to clipboard</source>
+        <translation>复制到剪贴板</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Save as…</source>
+        <translation>另存为…</translation>
+    </message>
+    <message>
+        <source>Discard</source>
+        <translation>放弃</translation>
     </message>
 </context>
 <context>
@@ -273,8 +381,48 @@
         <translation>工具栏</translation>
     </message>
     <message>
+        <source>Light rendering</source>
+        <translation>轻量渲染</translation>
+    </message>
+    <message>
+        <source>Restart Flash Print to apply.</source>
+        <translation>重新启动 Flash Print 后生效。</translation>
+    </message>
+    <message>
+        <source>Draws with the processor instead of the graphics card. For older computers or graphics problems.</source>
+        <translation>使用处理器而不是显卡进行绘制。适用于较旧的电脑或图形问题。</translation>
+    </message>
+    <message>
+        <source>Restart now</source>
+        <translation>立即重启</translation>
+    </message>
+    <message>
+        <source>Choose the buttons that appear after you select an area. Hidden tools keep their keyboard shortcuts.</source>
+        <translation>选择框选区域后显示的按钮。隐藏的工具仍可使用快捷键。</translation>
+    </message>
+    <message>
+        <source>Drag the buttons in the preview to change their order. Restore default brings back the original buttons and order.</source>
+        <translation>拖动预览中的按钮即可调整顺序。“恢复默认”会还原原始的按钮和顺序。</translation>
+    </message>
+    <message>
+        <source>Restore default</source>
+        <translation>恢复默认</translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <translation>全部显示</translation>
+    </message>
+    <message>
+        <source>Without these buttons, areas are always rectangles.</source>
+        <translation>没有这些按钮时，选区始终为矩形。</translation>
+    </message>
+    <message>
         <source>Appearance</source>
         <translation>外观</translation>
+    </message>
+    <message>
+        <source>Toolbar colors</source>
+        <translation>工具栏颜色</translation>
     </message>
     <message>
         <source>Automatic picks light or dark from what's behind the toolbar.</source>
@@ -517,6 +665,14 @@
         <translation>选择截图的保存位置</translation>
     </message>
     <message>
+        <source>Drag to move</source>
+        <translation>拖动以移动</translation>
+    </message>
+    <message>
+        <source>Copy or Save must stay on the toolbar.</source>
+        <translation>“复制”或“保存”必须保留在工具栏中。</translation>
+    </message>
+    <message>
         <source>System default</source>
         <translation>跟随系统</translation>
     </message>
@@ -691,6 +847,10 @@
         <translation>编号步骤</translation>
     </message>
     <message>
+        <source>Line</source>
+        <translation>直线</translation>
+    </message>
+    <message>
         <source>Pick a drawing tool to see its options.</source>
         <translation>选择一个绘图工具以查看其选项。</translation>
     </message>
@@ -698,40 +858,47 @@
 <context>
     <name>Toolbar</name>
     <message>
-        <source>Move &amp; resize</source>
-        <translation>移动和调整大小</translation>
+        <source>Double-click for options</source>
+        <translation>双击查看选项</translation>
     </message>
     <message>
-        <source>Arrow</source>
-        <translation>箭头</translation>
+        <source>Customize toolbar…</source>
+        <translation>自定义工具栏…</translation>
     </message>
     <message>
-        <source>Text</source>
-        <translation>文字</translation>
+        <source>Pick a color</source>
+        <translation>选择颜色</translation>
     </message>
     <message>
-        <source>Rectangle</source>
-        <translation>矩形</translation>
+        <source>More options</source>
+        <translation>更多选项</translation>
     </message>
     <message>
-        <source>Ellipse</source>
-        <translation>椭圆</translation>
+        <source>Or double-click a tool</source>
+        <translation>或双击一个工具</translation>
+    </message>
+</context>
+<context>
+    <name>ToolbarCatalog</name>
+    <message>
+        <source>Region shapes</source>
+        <translation>选区形状</translation>
     </message>
     <message>
-        <source>Pen</source>
-        <translation>画笔</translation>
+        <source>Drawing tools</source>
+        <translation>绘图工具</translation>
     </message>
     <message>
-        <source>Highlighter</source>
-        <translation>荧光笔</translation>
+        <source>History</source>
+        <translation>历史</translation>
     </message>
     <message>
-        <source>Pixelate</source>
-        <translation>像素化</translation>
+        <source>Capture</source>
+        <translation>截图</translation>
     </message>
     <message>
-        <source>Numbered step</source>
-        <translation>编号步骤</translation>
+        <source>Actions</source>
+        <translation>操作</translation>
     </message>
     <message>
         <source>Rectangle region</source>
@@ -754,8 +921,44 @@
         <translation>点击添加顶点，双击闭合</translation>
     </message>
     <message>
-        <source>Double-click for options</source>
-        <translation>双击查看选项</translation>
+        <source>Move &amp; resize</source>
+        <translation>移动和调整大小</translation>
+    </message>
+    <message>
+        <source>Arrow</source>
+        <translation>箭头</translation>
+    </message>
+    <message>
+        <source>Line</source>
+        <translation>直线</translation>
+    </message>
+    <message>
+        <source>Pen</source>
+        <translation>画笔</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>文字</translation>
+    </message>
+    <message>
+        <source>Rectangle</source>
+        <translation>矩形</translation>
+    </message>
+    <message>
+        <source>Ellipse</source>
+        <translation>椭圆</translation>
+    </message>
+    <message>
+        <source>Highlighter</source>
+        <translation>荧光笔</translation>
+    </message>
+    <message>
+        <source>Pixelate</source>
+        <translation>像素化</translation>
+    </message>
+    <message>
+        <source>Numbered step</source>
+        <translation>编号步骤</translation>
     </message>
     <message>
         <source>Undo</source>
@@ -764,6 +967,14 @@
     <message>
         <source>Redo</source>
         <translation>重做</translation>
+    </message>
+    <message>
+        <source>Scrolling capture</source>
+        <translation>滚动截图</translation>
+    </message>
+    <message>
+        <source>Scroll the page to capture more than fits on screen</source>
+        <translation>滚动页面，截取超出屏幕的内容</translation>
     </message>
     <message>
         <source>Settings</source>
@@ -788,18 +999,6 @@
     <message>
         <source>Copy to clipboard</source>
         <translation>复制到剪贴板</translation>
-    </message>
-    <message>
-        <source>Pick a color</source>
-        <translation>选择颜色</translation>
-    </message>
-    <message>
-        <source>More options</source>
-        <translation>更多选项</translation>
-    </message>
-    <message>
-        <source>Or double-click a tool</source>
-        <translation>或双击一个工具</translation>
     </message>
 </context>
 <context>
