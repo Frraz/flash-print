@@ -1,5 +1,5 @@
 ; Inno Setup script for Flash Print (per-user install, no admin rights needed).
-; Built by .github/workflows/release.yml:  iscc /DAppVersion=0.3.0 /DSourceDir=deploy flashprint.iss
+; Built by .github/workflows/release.yml:  iscc /DAppVersion=0.4.0 /DSourceDir=deploy flashprint.iss
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"

@@ -4,6 +4,9 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <name>Flash Print</name>
+  <developer id="io.github.frraz">
+    <name>Flash Print contributors</name>
+  </developer>
   <summary>Fast, beautiful screenshots with editable annotations</summary>
   <description>
     <p>Press Print Screen, select any area — rectangle, ellipse, freehand or polygon — and annotate it with arrows, text, shapes, highlights, pixelation and numbered steps. Everything stays editable until you copy or save.</p>
@@ -17,6 +20,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.4.0" date="2026-11-29">
+      <description>
+        <p>Scrolling capture, a customizable toolbar, a Line tool, and a much faster, lighter editor.</p>
+      </description>
+    </release>
     <release version="0.3.0" date="2026-11-28"/>
   </releases>
   <launchable type="desktop-id">io.github.flashprint.FlashPrint.desktop</launchable>

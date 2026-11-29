@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(FlashPrint
-    VERSION 0.3.0
+    VERSION 0.4.0
     DESCRIPTION "Fast, beautiful screenshots for Linux, Windows and macOS"
     HOMEPAGE_URL "https://github.com/Frraz/flash-print"
     LANGUAGES CXX)
