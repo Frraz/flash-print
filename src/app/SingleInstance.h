@@ -15,6 +15,7 @@ public:
     static QString serverName();
     static bool sendToRunning(const QByteArray &message);
     bool listen();
+    void close() { m_server.close(); }
 
 signals:
     void messageReceived(const QString &message);

@@ -11,6 +11,7 @@
 #include <QMenu>
 #include <QMessageBox>
 #include <QPainter>
+#include <QProcess>
 #include <QPushButton>
 #include <QQmlComponent>
 #include <QQmlEngine>
@@ -24,36 +25,23 @@
 #include <QTimer>
 #include <QWindow>
 
+#if defined(__GLIBC__)
+#include <malloc.h>
+#endif
+
 #include "app/AppIcon.h"
 #include "app/GnomeShortcut.h"
+#include "app/CaptureImages.h"
+#include "app/ScrollCapture.h"
 #include "app/Settings.h"
 #include "app/SingleInstance.h"
 #include "app/Translator.h"
 #include "capture/ScreenCapture.h"
 #include "capture/WindowList.h"
+#include "core/Annotation.h"
 #include "core/FileNames.h"
 #include "editor/EditorItem.h"
 #include "hotkey/NativeHotkeys.h"
-
-// Serves the thumbnail shown in the "Copied" toast.
-class ToastImageProvider : public QQuickImageProvider
-{
-public:
-    ToastImageProvider() : QQuickImageProvider(QQuickImageProvider::Image) {}
-    void setImage(const QImage &img) { m_image = img; }
-    QImage requestImage(const QString &, QSize *size, const QSize &requested) override
-    {
-        QImage img = m_image;
-        if (requested.isValid() && !img.isNull())
-            img = img.scaled(requested, Qt::KeepAspectRatio, Qt::SmoothTransformation);
-        if (size)
-            *size = img.size();
-        return img;
-    }
-
-private:
-    QImage m_image;
-};
 
 CaptureMode captureModeFromString(const QString &mode)
 {
@@ -98,13 +86,42 @@ Application::Application(QObject *parent)
     m_shortcutTimer->setInterval(400);
     connect(m_shortcutTimer, &QTimer::timeout, this, &Application::applyShortcuts);
     connect(Settings::instance(), &Settings::shortcutsChanged, m_shortcutTimer, qOverload<>(&QTimer::start));
-    connect(Settings::instance(), &Settings::settingsWindowRequested, this, &Application::openSettings);
+    connect(Settings::instance(), &Settings::settingsWindowRequested, this, [this] { openSettings(); });
+    connect(Settings::instance(), &Settings::restartRequested, this, &Application::restart);
 
     m_toastTimer = new QTimer(this);
     m_toastTimer->setSingleShot(true);
     connect(m_toastTimer, &QTimer::timeout, this, [this] {
         if (m_toast)
             m_toast->hide();
+        m_toastImages->setImage(QImage()); // don't keep the capture around
+        releaseMemory();
+    });
+
+    ScrollCapture *scroll = ScrollCapture::instance();
+    connect(scroll, &ScrollCapture::layoutChanged, this, &Application::applyScrollLayout);
+    connect(scroll, &ScrollCapture::cancelled, this, [this] { leaveScrollMode(true); });
+    connect(scroll, &ScrollCapture::failed, this, [this](const QString &reason, bool cancelled) {
+        leaveScrollMode(true);
+        if (!cancelled)
+            notify(tr("Scrolling capture stopped: %1").arg(reason));
+    });
+    connect(scroll, &ScrollCapture::resultReady, this, [this] {
+        if (!m_scrollView)
+            return;
+        m_scrollView->setMask(QRegion()); // the result view takes all input again
+        m_scrollView->requestActivate();
+    });
+    connect(scroll, &ScrollCapture::copyRequested, this, [this] {
+        const QImage img = ScrollCapture::instance()->resultImage();
+        if (img.isNull())
+            return;
+        QGuiApplication::clipboard()->setImage(img);
+        hideOverlays();
+    });
+    connect(scroll, &ScrollCapture::saveRequested, this, [this] {
+        if (m_scrollView && saveImageAs(ScrollCapture::instance()->resultImage(), m_scrollView))
+            hideOverlays();
     });
 
     auto markDirty = [this] { m_overlaysDirty = true; };
@@ -174,12 +191,10 @@ void Application::buildTray()
     connect(m_actWindow, &QAction::triggered, this, later(CaptureMode::Window));
     m_menu->addSeparator();
     m_actSettings = m_menu->addAction(QString());
-    connect(m_actSettings, &QAction::triggered, this, &Application::openSettings);
+    connect(m_actSettings, &QAction::triggered, this, [this] { openSettings(); });
     m_actAbout = m_menu->addAction(QString());
     connect(m_actAbout, &QAction::triggered, this, [this] {
-        openSettings();
-        if (m_settingsWindow)
-            QMetaObject::invokeMethod(m_settingsWindow, "showPage", Q_ARG(QVariant, QVariant(3)));
+        openSettings(QStringLiteral("about"));
     });
     m_menu->addSeparator();
     m_actQuit = m_menu->addAction(QString());
@@ -282,7 +297,7 @@ void Application::applyShortcuts()
         notify(tr("Could not update the keyboard shortcuts: %1").arg(error));
 }
 
-void Application::openSettings()
+void Application::openSettings(const QString &page)
 {
     if (m_active)
         hideOverlays();
@@ -296,7 +311,10 @@ void Application::openSettings()
             return;
         }
         m_settingsWindow->setIcon(fp::appIcon());
+        watchGraphics(m_settingsWindow);
     }
+    if (!page.isEmpty())
+        QMetaObject::invokeMethod(m_settingsWindow, "showPage", Q_ARG(QVariant, QVariant(page)));
     m_settingsWindow->show();
     m_settingsWindow->raise();
     m_settingsWindow->requestActivate();
@@ -320,8 +338,13 @@ void Application::ensureOverlays()
         view->setTitle(QStringLiteral("Flash Print"));
         view->setIcon(fp::appIcon());
         view->setFlags(Qt::Window | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
+        // Alpha, so scrolling captures can show the live desktop through the overlay.
+        QSurfaceFormat format = view->format();
+        format.setAlphaBufferSize(8);
+        view->setFormat(format);
         view->setColor(Qt::black);
         view->setResizeMode(QQuickView::SizeRootObjectToView);
+        watchGraphics(view);
         view->setScreen(screen);
         view->setGeometry(screen->geometry());
         view->loadFromModule(QStringLiteral("FlashPrint"), QStringLiteral("Overlay"));
@@ -340,6 +363,8 @@ void Application::ensureOverlays()
         connect(editor, &EditorItem::saveRequested, this, [this, editor, view] { saveResult(editor, view); });
         connect(editor, &EditorItem::closeRequested, this, &Application::hideOverlays);
         connect(editor, &EditorItem::settingsRequested, this, &Application::openSettings);
+        connect(editor, &EditorItem::scrollCaptureRequested, this,
+                [this, view](const QRectF &rect) { startScroll(view, rect); });
         connect(editor, &EditorItem::selectionStarted, this, [this, editor] {
             // Only one screen holds a selection at a time.
             for (EditorItem *other : std::as_const(m_editors)) {
@@ -417,7 +442,8 @@ void Application::showOverlays(const QImage &image)
         const QRect g = view->screen()->geometry();
         const QRect src(qRound((g.x() - virt.x()) * scale), qRound((g.y() - virt.y()) * scale),
                         qRound(g.width() * scale), qRound(g.height() * scale));
-        m_editors[i]->setScreenImage(image.copy(src));
+        // Single screen: share the capture instead of copying ~33 MB at 4K.
+        m_editors[i]->setScreenImage(src == image.rect() ? image : image.copy(src));
         m_editors[i]->reset();
         QVector<QRect> local;
         for (const QRect &w : windows)
@@ -477,6 +503,9 @@ void Application::requestPermission(bool resumeCapture)
 void Application::onPermissionAllowRequested()
 {
     // Our window has focus now, so the portal is allowed to show its dialog.
+    // A refusal stored earlier would make it say no without asking: the user
+    // just asked to allow, so clear it and let the system ask again.
+    ScreenCapture::resetPermission();
     m_permissionTest = true;
     m_capture->grab(false);
 }
@@ -514,13 +543,19 @@ void Application::onCaptureFailed(const QString &reason, bool cancelled)
 
 void Application::hideOverlays()
 {
+    leaveScrollMode(false);
     for (QQuickView *v : std::as_const(m_views))
         v->hide();
     for (EditorItem *e : std::as_const(m_editors)) {
         e->reset();
         e->clearScreenImage(); // keep idle memory low
     }
+    fp::clearEffectCache();
+    // Free the windows' GPU textures (the frozen screen) until the next capture.
+    for (QQuickView *v : std::as_const(m_views))
+        v->releaseResources();
     m_active = false;
+    QTimer::singleShot(0, this, &Application::releaseMemory);
     if (m_overlaysDirty)
         QTimer::singleShot(0, this, &Application::ensureOverlays);
 }
@@ -647,9 +682,14 @@ void Application::copyResult(EditorItem *editor)
 void Application::saveResult(EditorItem *editor, QQuickView *view)
 {
     const QImage img = editor->renderResult();
-    if (img.isNull())
-        return;
+    if (!img.isNull() && saveImageAs(img, view))
+        hideOverlays();
+}
 
+bool Application::saveImageAs(const QImage &img, QQuickView *view)
+{
+    if (img.isNull())
+        return false;
     Settings *settings = Settings::instance();
     QSettings s;
     QString dir = s.value(QStringLiteral("save/lastDir"), settings->saveFolder()).toString();
@@ -674,7 +714,7 @@ void Application::saveResult(EditorItem *editor, QQuickView *view)
 
     if (dialog.exec() != QDialog::Accepted || dialog.selectedFiles().isEmpty()) {
         view->requestActivate();
-        return;
+        return false;
     }
 
     QString path = dialog.selectedFiles().constFirst();
@@ -684,10 +724,122 @@ void Application::saveResult(EditorItem *editor, QQuickView *view)
     if (!writeImage(img, path)) {
         QMessageBox::warning(nullptr, tr("Flash Print"), tr("Could not save the image to\n%1").arg(path));
         view->requestActivate();
-        return;
+        return false;
     }
     s.setValue(QStringLiteral("save/lastDir"), QFileInfo(path).absolutePath());
-    hideOverlays();
+    return true;
+}
+
+// ---------------------------------------------------------------------------
+// Scrolling capture
+// ---------------------------------------------------------------------------
+//
+// The overlay of the screen holding the selection turns transparent and lets
+// clicks and the mouse wheel through (input mask), except on its own panel,
+// so the page underneath can be scrolled while frames are stitched.
+
+void Application::startScroll(QQuickView *view, const QRectF &rect)
+{
+    ScrollCapture *scroll = ScrollCapture::instance();
+    if (!view || !view->rootObject() || scroll->phase() != ScrollCapture::Idle)
+        return;
+    if (!WindowList::transparencySupported()) {
+        // The page must show through the overlay while it scrolls.
+        notify(tr("Scrolling capture needs a desktop compositor (on X11, for example picom)."));
+        return;
+    }
+    m_scrollView = view;
+    for (QQuickView *v : std::as_const(m_views)) {
+        if (v != view)
+            v->hide();
+    }
+    view->setColor(Qt::transparent);
+    m_scrollSourceRequested = false;
+    view->rootObject()->setProperty("scrollRegion", rect);
+    scroll->begin(); // the overlay lays itself out and calls layoutReady()
+}
+
+void Application::applyScrollLayout(const QRectF &capture, const QRectF &panel)
+{
+    if (!m_scrollView)
+        return;
+    const QRect inner = capture.toAlignedRect();
+    // Input: the panel, plus the frame drawn just outside the region.
+    QRegion input(panel.toAlignedRect().adjusted(-2, -2, 2, 2));
+    input += QRegion(inner.adjusted(-6, -6, 6, 6)) - QRegion(inner);
+    m_scrollView->setMask(input);
+    // Later calls only move the input mask (the panel resized); the source starts once.
+    if (m_scrollSourceRequested)
+        return;
+    m_scrollSourceRequested = true;
+    // Let the compositor show the transparent overlay before the first frame.
+    QTimer::singleShot(200, this, [this, inner] {
+        ScrollCapture *scroll = ScrollCapture::instance();
+        if (!m_scrollView || scroll->phase() != ScrollCapture::Starting)
+            return;
+        // The overlay is full screen: its origin is the screen's (Wayland windows don't know their position).
+        QScreen *screen = m_scrollView->screen();
+        scroll->startSource(inner.translated(screen->geometry().topLeft()), screen);
+    });
+}
+
+void Application::leaveScrollMode(bool backToEditor)
+{
+    ScrollCapture::instance()->end();
+    QQuickView *view = m_scrollView;
+    m_scrollView.clear();
+    if (!view)
+        return;
+    view->setMask(QRegion());
+    view->setColor(Qt::black);
+    if (view->rootObject())
+        view->rootObject()->setProperty("scrollRegion", QRectF());
+    if (!backToEditor || !m_active)
+        return;
+    for (QQuickView *v : std::as_const(m_views)) {
+        if (v != view)
+            v->showFullScreen();
+    }
+    view->raise();
+    view->requestActivate();
+}
+
+void Application::restart()
+{
+    // Several windows can report the same graphics failure: restart only once.
+    if (m_restarting)
+        return;
+    m_restarting = true;
+    QSettings().sync(); // the new process must see the setting just changed
+    // Free the single-instance socket first, or the new process would just
+    // hand its start-up over to this one.
+    m_instance->close();
+    // In an AppImage, the program path lives in a mount that disappears with us.
+    const QString appImage = qEnvironmentVariable("APPIMAGE");
+    const QString program = appImage.isEmpty() ? QCoreApplication::applicationFilePath() : appImage;
+    QProcess::startDetached(program, {});
+    QTimer::singleShot(0, qApp, &QCoreApplication::quit);
+}
+
+void Application::watchGraphics(QQuickWindow *window)
+{
+    // The graphics card or its driver failed: fall back to light rendering.
+    connect(window, &QQuickWindow::sceneGraphError, this, [this](QQuickWindow::SceneGraphError, const QString &message) {
+        qWarning("Flash Print: graphics error (%s), switching to light rendering", qPrintable(message));
+        if (Settings::instance()->softwareRenderingActive() || m_restarting)
+            return;
+        Settings::instance()->setSoftwareRendering(true);
+        restart();
+    });
+}
+
+void Application::releaseMemory()
+{
+#if defined(__GLIBC__)
+    // Hand freed capture buffers back to the system: a resident app shouldn't
+    // keep the peak of its last 4K capture.
+    malloc_trim(0);
+#endif
 }
 
 void Application::notify(const QString &message)

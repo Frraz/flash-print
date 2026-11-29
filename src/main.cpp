@@ -1,9 +1,11 @@
 #include <QApplication>
+#include <QQuickWindow>
 #include <QSettings>
 #include <QTimer>
 #include <cstdio>
 
 #include "app/AppIcon.h"
+#include "app/AppScope.h"
 #include "app/Application.h"
 #include "app/DemoRender.h"
 #include "app/GnomeShortcut.h"
@@ -95,6 +97,10 @@ int main(int argc, char *argv[])
             return 0;
         if (quit)
             return 0;
+        // About to become the resident instance: make the desktop portal see
+        // Flash Print (not the terminal or IDE that started it), so screenshot
+        // permissions apply to the right app.
+        fp::ensureOwnAppScope();
     }
 
 #ifdef Q_OS_LINUX
@@ -111,6 +117,12 @@ int main(int argc, char *argv[])
     QApplication::setDesktopFileName(QStringLiteral("io.github.flashprint.FlashPrint"));
     QApplication::setWindowIcon(fp::appIcon());
     QApplication::setQuitOnLastWindowClosed(false);
+
+    // Light rendering (Settings → General): the processor draws instead of the
+    // graphics card, for old computers and broken GPU drivers.
+    if (qEnvironmentVariableIsEmpty("QT_QUICK_BACKEND") && qEnvironmentVariableIsEmpty("QSG_RHI_BACKEND")
+        && QSettings().value(QStringLiteral("general/softwareRendering"), false).toBool())
+        QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
 
     if (demo)
         return runDemoRender(args);

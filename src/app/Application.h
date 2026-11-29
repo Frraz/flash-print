@@ -35,7 +35,7 @@ public:
     bool init();
     void capture(CaptureMode mode = CaptureMode::Area, const QString &activationToken = {});
     void welcome();
-    void openSettings();
+    void openSettings(const QString &page = {});
     // Shows the one-time screen capture permission window (GNOME/Wayland).
     void requestPermission(bool resumeCapture);
 
@@ -55,18 +55,29 @@ private:
     void instantOutput(const QImage &image);
     void copyResult(EditorItem *editor);
     void saveResult(EditorItem *editor, QQuickView *view);
+    bool saveImageAs(const QImage &img, QQuickView *view);
+    // Scrolling capture
+    void startScroll(QQuickView *view, const QRectF &rect);
+    void applyScrollLayout(const QRectF &capture, const QRectF &panel);
+    void leaveScrollMode(bool backToEditor);
     void hideOverlays();
     void showToast(const QImage &image, const QString &message, const QString &detail, bool copyOnActivate);
     bool saveToFolder(const QImage &image, QString *savedPath);
     bool writeImage(const QImage &image, const QString &path) const;
     void applyShortcuts();
     void notify(const QString &message);
+    void releaseMemory();
+    void restart();
+    void watchGraphics(QQuickWindow *window);
     void onPermissionDenied();
     void closePermissionPrompt();
 
     QQmlEngine *m_engine = nullptr;
     QVector<QQuickView *> m_views;
     QVector<EditorItem *> m_editors;
+    QPointer<QQuickView> m_scrollView;
+    bool m_scrollSourceRequested = false;
+    bool m_restarting = false;
     bool m_overlaysDirty = false;
 
     QQuickView *m_toast = nullptr;

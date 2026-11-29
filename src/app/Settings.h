@@ -20,6 +20,8 @@ class Settings : public QObject
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
     Q_PROPERTY(bool startAtLogin READ startAtLogin WRITE setStartAtLogin NOTIFY changed)
     Q_PROPERTY(int toolbarTheme READ toolbarTheme WRITE setToolbarTheme NOTIFY changed)
+    Q_PROPERTY(bool softwareRendering READ softwareRendering WRITE setSoftwareRendering NOTIFY changed)
+    Q_PROPERTY(bool softwareRenderingActive READ softwareRenderingActive CONSTANT)
 
     Q_PROPERTY(bool shortcutsEnabled READ shortcutsEnabled WRITE setShortcutsEnabled NOTIFY shortcutsChanged)
     Q_PROPERTY(QString shortcutArea READ shortcutArea WRITE setShortcutArea NOTIFY shortcutsChanged)
@@ -33,6 +35,8 @@ class Settings : public QObject
     Q_PROPERTY(int jpgQuality READ jpgQuality WRITE setJpgQuality NOTIFY changed)
     Q_PROPERTY(bool showMagnifier READ showMagnifier WRITE setShowMagnifier NOTIFY changed)
     Q_PROPERTY(bool rememberLastTool READ rememberLastTool WRITE setRememberLastTool NOTIFY changed)
+    Q_PROPERTY(QStringList toolbarItems READ toolbarItems WRITE setToolbarItems NOTIFY toolbarChanged)
+    Q_PROPERTY(QStringList defaultToolbarItems READ defaultToolbarItems CONSTANT)
 
     Q_PROPERTY(bool isGnome READ isGnome CONSTANT)
     Q_PROPERTY(bool isWayland READ isWayland CONSTANT)
@@ -57,6 +61,9 @@ public:
     void setStartAtLogin(bool enabled);
     int toolbarTheme() const;
     void setToolbarTheme(int theme);
+    bool softwareRendering() const;
+    void setSoftwareRendering(bool enabled);
+    bool softwareRenderingActive() const;
 
     bool shortcutsEnabled() const;
     void setShortcutsEnabled(bool enabled);
@@ -82,6 +89,16 @@ public:
     bool rememberLastTool() const;
     void setRememberLastTool(bool remember);
 
+    // Buttons shown on the capture toolbar (see core/ToolbarLayout.h).
+    QStringList toolbarItems() const;
+    void setToolbarItems(const QStringList &items);
+    QStringList defaultToolbarItems() const;
+    bool isToolbarItemShown(const QString &id) const;
+    Q_INVOKABLE void setToolbarItemShown(const QString &id, bool shown);
+    // Back to the default buttons in the default order.
+    Q_INVOKABLE void resetToolbar();
+    Q_INVOKABLE void showAllToolbarItems();
+
     bool isGnome() const;
     bool isWayland() const;
     bool globalShortcutsSupported() const;
@@ -101,6 +118,8 @@ public:
     Q_INVOKABLE QString uninstall(bool removeData);
     Q_INVOKABLE void resetSettings();
     Q_INVOKABLE void quitApp() const;
+    // Starts a fresh instance (e.g. to switch rendering) and quits this one.
+    Q_INVOKABLE void restartApp();
 
     // Resolved language code (system language when set to "system").
     QString effectiveLanguage() const;
@@ -110,7 +129,9 @@ signals:
     void changed();
     void languageChanged();
     void shortcutsChanged();
+    void toolbarChanged();
     void settingsWindowRequested();
+    void restartRequested();
 
 private:
     explicit Settings(QObject *parent = nullptr);

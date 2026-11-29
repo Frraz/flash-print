@@ -9,12 +9,14 @@
 #include <QJSEngine>
 #include <QKeySequence>
 #include <QLocale>
+#include <QQuickWindow>
 #include <QStandardPaths>
 #include <QUrl>
 
 #include "app/GnomeShortcut.h"
 #include "app/Uninstaller.h"
 #include "core/FileNames.h"
+#include "core/ToolbarLayout.h"
 #include "hotkey/NativeHotkeys.h"
 
 #include <QTimer>
@@ -329,6 +331,85 @@ void Settings::setRememberLastTool(bool remember)
     emit changed();
 }
 
+// --- Rendering -----------------------------------------------------------------
+
+bool Settings::softwareRendering() const
+{
+    return value("general/softwareRendering", false).toBool();
+}
+
+void Settings::setSoftwareRendering(bool enabled)
+{
+    if (enabled == softwareRendering())
+        return;
+    setValue("general/softwareRendering", enabled);
+    emit changed();
+}
+
+bool Settings::softwareRenderingActive() const
+{
+    return QQuickWindow::graphicsApi() == QSGRendererInterface::Software;
+}
+
+void Settings::restartApp()
+{
+    emit restartRequested();
+}
+
+// --- Toolbar -----------------------------------------------------------------
+
+QStringList Settings::toolbarItems() const
+{
+    if (!m_settings.contains(QStringLiteral("toolbar/items")))
+        return fp::defaultToolbarItems();
+    return fp::normalizeToolbarItems(m_settings.value(QStringLiteral("toolbar/items")).toStringList());
+}
+
+void Settings::setToolbarItems(const QStringList &items)
+{
+    const QStringList normalized = fp::normalizeToolbarItems(items);
+    if (normalized == toolbarItems() && m_settings.contains(QStringLiteral("toolbar/items")))
+        return;
+    setValue("toolbar/items", normalized);
+    emit toolbarChanged();
+}
+
+QStringList Settings::defaultToolbarItems() const
+{
+    return fp::defaultToolbarItems();
+}
+
+bool Settings::isToolbarItemShown(const QString &id) const
+{
+    return toolbarItems().contains(id);
+}
+
+void Settings::setToolbarItemShown(const QString &id, bool shown)
+{
+    QStringList items = toolbarItems();
+    if (shown == items.contains(id))
+        return;
+    if (shown)
+        items = fp::withToolbarItem(items, id);
+    else
+        items.removeAll(id);
+    setToolbarItems(items);
+}
+
+void Settings::resetToolbar()
+{
+    m_settings.remove(QStringLiteral("toolbar/items"));
+    emit toolbarChanged();
+}
+
+void Settings::showAllToolbarItems()
+{
+    QStringList items = toolbarItems();
+    for (const QString &id : fp::allToolbarItems())
+        items = fp::withToolbarItem(items, id);
+    setToolbarItems(items);
+}
+
 // --- Environment & helpers ---------------------------------------------------
 
 bool Settings::isGnome() const
@@ -379,6 +460,7 @@ void Settings::resetSettings()
     emit changed();
     emit languageChanged();
     emit shortcutsChanged();
+    emit toolbarChanged();
 }
 
 void Settings::quitApp() const
