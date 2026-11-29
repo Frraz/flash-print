@@ -43,25 +43,54 @@ bool ScreenCapture::usePortal()
 #endif
 }
 
+#ifdef FP_HAVE_DBUS
+namespace {
+const QString kStoreService = QStringLiteral("org.freedesktop.impl.portal.PermissionStore");
+const QString kStorePath = QStringLiteral("/org/freedesktop/impl/portal/PermissionStore");
+
+// Flash Print's entry in the portal's "screenshot" permission table.
+QStringList storedScreenshotPermission(bool *ok)
+{
+    QDBusMessage msg = QDBusMessage::createMethodCall(kStoreService, kStorePath, kStoreService, QStringLiteral("Lookup"));
+    msg << QStringLiteral("screenshot") << QStringLiteral("screenshot");
+    const QDBusMessage reply = QDBusConnection::sessionBus().call(msg, QDBus::Block, 1500);
+    *ok = reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty();
+    if (!*ok)
+        return {}; // no table yet: nothing has been decided
+    QMap<QString, QStringList> table;
+    reply.arguments().constFirst().value<QDBusArgument>() >> table;
+    return table.value(QGuiApplication::desktopFileName());
+}
+} // namespace
+#endif
+
 bool ScreenCapture::hasPermission()
 {
 #ifdef FP_HAVE_DBUS
     if (!usePortal())
         return true;
-    QDBusMessage msg = QDBusMessage::createMethodCall(
-        QStringLiteral("org.freedesktop.impl.portal.PermissionStore"),
-        QStringLiteral("/org/freedesktop/impl/portal/PermissionStore"),
-        QStringLiteral("org.freedesktop.impl.portal.PermissionStore"), QStringLiteral("Lookup"));
-    msg << QStringLiteral("screenshot") << QStringLiteral("screenshot");
-    const QDBusMessage reply = QDBusConnection::sessionBus().call(msg, QDBus::Block, 1500);
-    if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty())
-        return false; // no table yet: nothing has been allowed
-    QMap<QString, QStringList> table;
-    reply.arguments().constFirst().value<QDBusArgument>() >> table;
-    const QString appId = QGuiApplication::desktopFileName();
-    return table.value(appId).contains(QStringLiteral("yes"));
+    bool ok = false;
+    return storedScreenshotPermission(&ok).contains(QStringLiteral("yes"));
 #else
     return true;
+#endif
+}
+
+bool ScreenCapture::resetPermission()
+{
+#ifdef FP_HAVE_DBUS
+    if (!usePortal())
+        return false;
+    bool ok = false;
+    if (!storedScreenshotPermission(&ok).contains(QStringLiteral("no")))
+        return false;
+    QDBusMessage msg = QDBusMessage::createMethodCall(kStoreService, kStorePath, kStoreService,
+                                                      QStringLiteral("DeletePermission"));
+    msg << QStringLiteral("screenshot") << QStringLiteral("screenshot") << QGuiApplication::desktopFileName();
+    const QDBusMessage reply = QDBusConnection::sessionBus().call(msg, QDBus::Block, 1500);
+    return reply.type() == QDBusMessage::ReplyMessage;
+#else
+    return false;
 #endif
 }
 

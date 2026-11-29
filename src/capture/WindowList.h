@@ -11,5 +11,8 @@ namespace WindowList {
 
 bool supported();
 QVector<QRect> visibleWindows();
+// False on X11 when no compositing manager runs: transparent windows then
+// show black instead of what's behind them. True everywhere else.
+bool transparencySupported();
 
 } // namespace WindowList

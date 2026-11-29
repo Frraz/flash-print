@@ -21,6 +21,9 @@ public:
     // Whether the desktop's permission store already allows our screenshots.
     // Returns true when it can't be determined (non-portal platforms).
     static bool hasPermission();
+    // Removes a stored "no" for Flash Print, so the desktop asks again instead
+    // of refusing silently. Returns true if one was removed.
+    static bool resetPermission();
 
 signals:
     void captured(const QImage &image);

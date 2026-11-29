@@ -115,4 +115,24 @@ QVector<QRect> visibleWindows()
     return {};
 }
 
+bool transparencySupported()
+{
+#ifdef FP_HAVE_XCB
+    auto *x11 = qGuiApp->nativeInterface<QNativeInterface::QX11Application>();
+    if (!x11 || !x11->connection())
+        return true; // not X11
+    xcb_connection_t *c = x11->connection();
+    // A compositing manager owns the _NET_WM_CM_S<screen> selection.
+    const xcb_atom_t cm = atom(c, "_NET_WM_CM_S0");
+    if (cm == XCB_ATOM_NONE)
+        return false;
+    xcb_get_selection_owner_reply_t *reply = xcb_get_selection_owner_reply(c, xcb_get_selection_owner(c, cm), nullptr);
+    const bool owned = reply && reply->owner != XCB_NONE;
+    free(reply);
+    return owned;
+#else
+    return true;
+#endif
+}
+
 } // namespace WindowList
