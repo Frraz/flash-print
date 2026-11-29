@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic as T
 import QtQuick.Dialogs
 import QtQuick.Shapes
+import QtQml.Models
 import FlashPrint
 import "Icons.js" as Icons
 
@@ -19,13 +20,20 @@ Window {
     property int page: 0
     color: pal.windowBg
 
-    function showPage(index) { page = index }
+    readonly property string pageKey: pages[page].key
+    // Accepts an index or a page key ("toolbar", "about"…).
+    function showPage(p) {
+        if (typeof p === "number") { page = p; return }
+        for (let i = 0; i < pages.length; ++i)
+            if (pages[i].key === p) page = i
+    }
 
     readonly property var pages: [
-        { title: qsTr("General"), icon: Icons.sliders },
-        { title: qsTr("Shortcuts"), icon: Icons.keyboard },
-        { title: qsTr("Capture"), icon: Icons.camera },
-        { title: qsTr("About"), icon: Icons.info }
+        { key: "general", title: qsTr("General"), icon: Icons.sliders },
+        { key: "toolbar", title: qsTr("Toolbar"), icon: Icons.toolbar },
+        { key: "shortcuts", title: qsTr("Shortcuts"), icon: Icons.keyboard },
+        { key: "capture", title: qsTr("Capture"), icon: Icons.camera },
+        { key: "about", title: qsTr("About"), icon: Icons.info }
     ]
 
     // ---- Sidebar ---------------------------------------------------------
@@ -123,7 +131,7 @@ Window {
 
             // ---------------- General ----------------
             Column {
-                visible: win.page === 0
+                visible: win.pageKey === "general"
                 width: parent.width
                 spacing: 22
 
@@ -138,21 +146,106 @@ Window {
                         pal: win.pal
                         label: qsTr("Start at login")
                         description: qsTr("Keeps Flash Print ready in the tray so captures open instantly.")
-                        last: true
                         Toggle {
                             pal: win.pal
                             checked: AppSettings.startAtLogin
                             onToggled: (c) => AppSettings.startAtLogin = c
                         }
                     }
+                    SettingsRow {
+                        pal: win.pal
+                        label: qsTr("Light rendering")
+                        description: AppSettings.softwareRendering !== AppSettings.softwareRenderingActive
+                                     ? qsTr("Restart Flash Print to apply.")
+                                     : qsTr("Draws with the processor instead of the graphics card. For older computers or graphics problems.")
+                        last: true
+                        Row {
+                            spacing: 10
+                            SmallButton {
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: AppSettings.softwareRendering !== AppSettings.softwareRenderingActive
+                                text: qsTr("Restart now")
+                                onClicked: AppSettings.restartApp()
+                            }
+                            Toggle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                pal: win.pal
+                                checked: AppSettings.softwareRendering
+                                onToggled: (c) => AppSettings.softwareRendering = c
+                            }
+                        }
+                    }
+                }
+
+            }
+
+            // ---------------- Toolbar ----------------
+            Column {
+                visible: win.pageKey === "toolbar"
+                width: parent.width
+                spacing: 22
+
+                Text {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    text: qsTr("Choose the buttons that appear after you select an area. Hidden tools keep their keyboard shortcuts.")
+                    color: win.pal.textDim
+                    font.pixelSize: 13
+                    lineHeight: 1.25
+                }
+
+                ToolbarPreview { }
+
+                Text {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    text: qsTr("Drag the buttons in the preview to change their order. Restore default brings back the original buttons and order.")
+                    color: win.pal.textDim
+                    font.pixelSize: 12
+                    topPadding: -12
+                }
+
+                Row {
+                    spacing: 8
+                    SmallButton {
+                        text: qsTr("Restore default")
+                        enabled: AppSettings.toolbarItems.join() !== AppSettings.defaultToolbarItems.join()
+                        onClicked: AppSettings.resetToolbar()
+                    }
+                    SmallButton {
+                        text: qsTr("Show all")
+                        enabled: AppSettings.toolbarItems.length < ToolbarCatalog.items.length
+                        onClicked: AppSettings.showAllToolbarItems()
+                    }
+                }
+
+                Repeater {
+                    model: ToolbarCatalog.groupNames.length
+                    SettingsSection {
+                        id: groupSection
+                        required property int index
+                        readonly property var groupItems: ToolbarCatalog.itemsInGroup(index)
+                        pal: win.pal
+                        title: ToolbarCatalog.groupNames[index]
+                        description: index === 0 ? qsTr("Without these buttons, areas are always rectangles.") : ""
+                        Repeater {
+                            model: groupSection.groupItems
+                            ToolbarItemRow {
+                                required property var modelData
+                                required property int index
+                                item: modelData
+                                last: index === groupSection.groupItems.length - 1
+                            }
+                        }
+                    }
                 }
 
                 SettingsSection {
                     pal: win.pal
-                    title: qsTr("Toolbar")
+                    title: qsTr("Appearance")
                     SettingsRow {
                         pal: win.pal
-                        label: qsTr("Appearance")
+                        label: qsTr("Toolbar colors")
                         description: qsTr("Automatic picks light or dark from what's behind the toolbar.")
                         last: true
                         Segmented {
@@ -167,7 +260,7 @@ Window {
 
             // ---------------- Shortcuts ----------------
             Column {
-                visible: win.page === 1
+                visible: win.pageKey === "shortcuts"
                 width: parent.width
                 spacing: 22
 
@@ -252,7 +345,7 @@ Window {
 
             // ---------------- Capture ----------------
             Column {
-                visible: win.page === 2
+                visible: win.pageKey === "capture"
                 width: parent.width
                 spacing: 22
 
@@ -353,7 +446,7 @@ Window {
 
             // ---------------- About ----------------
             Column {
-                visible: win.page === 3
+                visible: win.pageKey === "about"
                 width: parent.width
                 spacing: 18
 
@@ -535,6 +628,330 @@ Window {
     }
 
     // ---- Small inline components ----------------------------------------
+
+    // Live miniature of the capture toolbar over a mock screenshot. Its
+    // buttons can be dragged to change their order.
+    component ToolbarPreview: Rectangle {
+        id: preview
+        readonly property var pal: Theme.darkPalette
+        property bool dragging: false
+        property int orderRevision: 0   // bumps when the order changes, for the dividers
+        property int pressRevision: 0   // orderRevision when the drag started
+        width: parent.width
+        height: 104
+        radius: 12
+        clip: true
+        border.color: win.pal.fieldBorder
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: "#2B3240" }
+            GradientStop { position: 1; color: "#3A2F3F" }
+        }
+
+        function sync() {
+            arrangeModel.clear()
+            for (const id of AppSettings.toolbarItems)
+                arrangeModel.append({ itemId: id })
+            orderRevision++
+        }
+        function commit() {
+            const ids = []
+            for (let i = 0; i < visualModel.items.count; ++i)
+                ids.push(visualModel.items.get(i).model.itemId)
+            AppSettings.toolbarItems = ids
+        }
+        function groupAt(i) {
+            if (i < 0 || i >= visualModel.items.count)
+                return -1
+            const e = ToolbarCatalog.byId(visualModel.items.get(i).model.itemId)
+            return e ? e.group : -1
+        }
+        Component.onCompleted: sync()
+        Connections {
+            target: AppSettings
+            function onToolbarChanged() { if (!preview.dragging) preview.sync() }
+        }
+
+        // Selection edge, as in the editor
+        Rectangle {
+            x: 24; y: -1
+            width: parent.width - 48
+            height: 30
+            color: Qt.rgba(1, 1, 1, 0.06)
+            border.color: Qt.rgba(1, 1, 1, 0.7)
+        }
+
+        ListModel { id: arrangeModel }
+        DelegateModel {
+            id: visualModel
+            model: arrangeModel
+            delegate: MouseArea {
+                id: slot
+                required property string itemId
+                readonly property int visualIndex: DelegateModel.itemsIndex
+                readonly property var entry: ToolbarCatalog.byId(itemId) || ({})
+                readonly property bool divider: (preview.orderRevision, visualIndex > 0
+                                                 && preview.groupAt(visualIndex - 1) !== entry.group)
+                readonly property real lead: (divider ? 11 : 0) + (entry.kind === "pill" ? 4 : 0)
+                width: lead + face.width
+                height: Theme.buttonSize
+                hoverEnabled: true
+                cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                drag.target: face
+                drag.axis: Drag.XAxis
+                onPressed: {
+                    preview.dragging = true
+                    preview.pressRevision = preview.orderRevision
+                }
+                onReleased: {
+                    preview.dragging = false
+                    // A plain click (no move) must not pin the current default as a custom layout.
+                    if (preview.orderRevision !== preview.pressRevision)
+                        preview.commit()
+                }
+                onCanceled: {
+                    preview.dragging = false
+                    preview.sync()
+                }
+
+                Divider { visible: slot.divider; pal: preview.pal }
+
+                Item {
+                    id: face
+                    readonly property int visualIndex: slot.visualIndex
+                    width: faceLoader.item ? faceLoader.item.width : Theme.buttonSize
+                    height: Theme.buttonSize
+                    anchors.right: slot.right
+                    anchors.verticalCenter: slot.verticalCenter
+                    z: Drag.active ? 50 : 0
+                    scale: Drag.active ? 1.08 : 1
+                    opacity: Drag.active ? 0.92 : 1
+                    Behavior on scale { NumberAnimation { duration: Theme.fast } }
+                    Drag.active: slot.drag.active
+                    Drag.source: face
+                    Drag.hotSpot.x: width / 2
+                    Drag.hotSpot.y: height / 2
+
+                    Loader {
+                        id: faceLoader
+                        readonly property var entry: slot.entry
+                        readonly property bool hovered: slot.containsMouse && !slot.pressed
+                        sourceComponent: slot.entry.kind === "pill" ? pillFace : iconFace
+                    }
+                    Tip {
+                        text: slot.entry.label || ""
+                        shortcut: slot.entry.shortcut || ""
+                        hint: qsTr("Drag to move")
+                        shown: slot.containsMouse && !preview.dragging
+                    }
+                    states: State {
+                        when: face.Drag.active
+                        ParentChange { target: face; parent: preview }
+                        AnchorChanges {
+                            target: face
+                            anchors.right: undefined
+                            anchors.verticalCenter: undefined
+                        }
+                    }
+                }
+
+                DropArea {
+                    anchors.fill: parent
+                    onEntered: (drag) => {
+                        const from = drag.source.visualIndex
+                        if (from === undefined || from === slot.visualIndex)
+                            return
+                        visualModel.items.move(from, slot.visualIndex)
+                        preview.orderRevision++
+                    }
+                }
+            }
+        }
+
+        Panel {
+            id: previewPanel
+            pal: preview.pal
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 44
+            scale: Math.min(1, (preview.width - 24) / implicitWidth)
+            transformOrigin: Item.Top
+            Repeater { model: visualModel }
+        }
+
+        // Non-interactive look-alikes of the toolbar buttons (the slot handles the mouse).
+        Component {
+            id: iconFace
+            Rectangle {
+                readonly property var entry: parent ? parent.entry : ({})
+                width: Theme.buttonSize
+                height: Theme.buttonSize
+                radius: Theme.buttonRadius
+                color: parent && parent.hovered ? preview.pal.hover
+                     : entry.id === "arrow" ? preview.pal.activeFill : "transparent"
+                Icon {
+                    anchors.centerIn: parent
+                    width: 18; height: 18
+                    path: parent.entry.icon || ""
+                    filled: !!parent.entry.filled
+                    dashed: !!parent.entry.dashed
+                    stroke: 1.7
+                    color: preview.pal.text
+                }
+            }
+        }
+        Component {
+            id: pillFace
+            Rectangle {
+                readonly property var entry: parent ? parent.entry : ({})
+                width: pillRow.implicitWidth + 26
+                height: Theme.buttonSize
+                radius: Theme.buttonRadius
+                color: entry.primary ? preview.pal.primary : parent && parent.hovered ? preview.pal.hover : preview.pal.field
+                border.color: entry.primary ? "transparent" : preview.pal.fieldBorder
+                Row {
+                    id: pillRow
+                    anchors.centerIn: parent
+                    spacing: 7
+                    Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 16; height: 16
+                        path: parent.parent.entry.icon || ""
+                        color: parent.parent.entry.primary ? preview.pal.primaryText : preview.pal.text
+                        stroke: parent.parent.entry.primary ? 2.0 : 1.7
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: parent.parent.entry.label || ""
+                        color: parent.parent.entry.primary ? preview.pal.primaryText : preview.pal.text
+                        font.pixelSize: 13
+                        font.weight: parent.parent.entry.primary ? Font.DemiBold : Font.Medium
+                    }
+                }
+            }
+        }
+    }
+
+    // One toolbar button: icon tile, name, shortcut, on/off.
+    component ToolbarItemRow: Item {
+        id: itemRow
+        property var item
+        property bool last: false
+        readonly property bool shown: AppSettings.toolbarItems.indexOf(item.id) >= 0
+        // Copy or Save must stay: otherwise there'd be no button to get the image out.
+        readonly property bool locked: shown && (item.id === "copy" || item.id === "save")
+                                       && AppSettings.toolbarItems.filter((i) => i === "copy" || i === "save").length === 1
+        width: parent ? parent.width : 480
+        height: (item.hint || locked) ? 60 : 52
+
+        Rectangle {
+            id: tile
+            x: 14
+            anchors.verticalCenter: parent.verticalCenter
+            width: 32; height: 32
+            radius: 9
+            color: itemRow.shown ? win.pal.activeFill : win.pal.field
+            border.color: win.pal.fieldBorder
+            Behavior on color { ColorAnimation { duration: Theme.fast } }
+            Icon {
+                anchors.centerIn: parent
+                width: 17; height: 17
+                path: itemRow.item.icon
+                filled: !!itemRow.item.filled
+                dashed: !!itemRow.item.dashed
+                color: itemRow.shown ? win.pal.text : win.pal.textDim
+            }
+        }
+        Column {
+            anchors.left: tile.right
+            anchors.leftMargin: 12
+            anchors.right: keyCap.left
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 2
+            Text {
+                width: parent.width
+                text: itemRow.item.label
+                color: win.pal.text
+                font.pixelSize: 13
+                elide: Text.ElideRight
+            }
+            Text {
+                visible: text !== ""
+                width: parent.width
+                text: itemRow.locked ? qsTr("Copy or Save must stay on the toolbar.") : (itemRow.item.hint || "")
+                color: win.pal.textDim
+                font.pixelSize: 12
+                elide: Text.ElideRight
+            }
+        }
+        Rectangle {
+            id: keyCap
+            visible: !!itemRow.item.shortcut
+            anchors.right: toggle.left
+            anchors.rightMargin: 14
+            anchors.verticalCenter: parent.verticalCenter
+            width: visible ? keyText.implicitWidth + 12 : 0
+            height: 22
+            radius: 6
+            color: win.pal.field
+            border.color: win.pal.fieldBorder
+            Text {
+                id: keyText
+                anchors.centerIn: parent
+                text: AppSettings.nativeShortcutText((itemRow.item.shortcut || "").replace(/ /g, "+"))
+                color: win.pal.textDim
+                font.pixelSize: 11
+                font.weight: Font.DemiBold
+            }
+        }
+        Toggle {
+            id: toggle
+            pal: win.pal
+            anchors.right: parent.right
+            anchors.rightMargin: 16
+            anchors.verticalCenter: parent.verticalCenter
+            checked: itemRow.shown
+            enabled: !itemRow.locked
+            opacity: enabled ? 1 : 0.45
+            onToggled: (c) => AppSettings.setToolbarItemShown(itemRow.item.id, c)
+        }
+        Rectangle {
+            visible: !itemRow.last
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.leftMargin: 58
+            anchors.right: parent.right
+            height: 1
+            color: win.pal.divider
+        }
+    }
+
+    component SmallButton: Rectangle {
+        id: sb
+        property string text
+        signal clicked()
+        width: sbText.implicitWidth + 24
+        height: 30
+        radius: 8
+        opacity: enabled ? 1 : 0.45
+        color: sbArea.pressed ? win.pal.pressed : sbArea.containsMouse ? win.pal.hover : win.pal.field
+        border.color: win.pal.fieldBorder
+        Behavior on color { ColorAnimation { duration: Theme.fast } }
+        Text {
+            id: sbText
+            anchors.centerIn: parent
+            text: sb.text
+            color: win.pal.text
+            font.pixelSize: 13
+        }
+        MouseArea {
+            id: sbArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: sb.clicked()
+        }
+    }
 
     component Logo: Rectangle {
         property real size: 32

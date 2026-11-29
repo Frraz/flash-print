@@ -78,7 +78,7 @@ Window {
             text: win.phase === "waiting"
                   ? qsTr("Choose <b>Allow</b> in the system window that just opened.")
                   : win.phase === "denied"
-                    ? qsTr("The system didn't grant permission. Click <b>Try again</b> and choose <b>Allow</b> when the system asks. You can change it later in your system's Privacy settings.")
+                    ? qsTr("The system refused without asking. Click <b>Try again</b> and choose <b>Allow</b> if it asks. If it keeps refusing, quit Flash Print and open it from the app menu (not from a terminal), then try again.")
                     : qsTr("Your system asks once whether Flash Print may take screenshots. Click <b>Allow</b>, then confirm in the system window. You won't be asked again.")
             textFormat: Text.StyledText
         }

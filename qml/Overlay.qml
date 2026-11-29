@@ -7,11 +7,17 @@ Item {
     width: 1600
     height: 900
 
+    // Set by Application while a scrolling capture runs on this screen.
+    property rect scrollRegion: Qt.rect(0, 0, 0, 0)
+    readonly property bool scrollMode: scrollRegion.width > 0 && ScrollSession.phase !== ScrollSession.Idle
+    onScrollModeChanged: scrollMode ? scrollView.forceActiveFocus() : editor.forceActiveFocus()
+
     Editor {
         id: editor
         objectName: "editor"
         anchors.fill: parent
         focus: true
+        visible: !root.scrollMode
 
         onTextEditStarted: (text) => {
             textInput.text = text
@@ -110,17 +116,24 @@ Item {
         onYChanged: themeTimer.restart()
         onHeightChanged: themeTimer.restart()
 
-        readonly property bool shown: editor.hasSelection && !editor.interacting
+        readonly property bool shown: editor.hasSelection && !editor.interacting && !root.scrollMode
         opacity: shown ? 1 : 0
         visible: opacity > 0.01
         transform: Translate { y: toolbar.shown ? 0 : (toolbar.flipped ? -6 : 6); Behavior on y { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } } }
         Behavior on opacity { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
     }
 
+    ScrollCaptureView {
+        id: scrollView
+        anchors.fill: parent
+        visible: root.scrollMode
+        region: root.scrollRegion
+    }
+
     // First-moment hint, before anything is selected.
     Rectangle {
         id: hint
-        readonly property bool shown: !editor.hasSelection && !editor.interacting
+        readonly property bool shown: !editor.hasSelection && !editor.interacting && !root.scrollMode
         readonly property var pal: Theme.darkPalette
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom

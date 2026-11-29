@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls.Basic as T
 import QtQuick.Dialogs
 import FlashPrint
 import "Icons.js" as Icons
@@ -13,7 +14,7 @@ Column {
 
     readonly property bool textContext: editor && (editor.tool === Editor.TextTool || editor.selectedType === Editor.TextTool)
     readonly property bool showStyle: editor && (editor.tool !== Editor.SelectTool || editor.selectedType >= 0)
-    readonly property bool popupOpen: toolOptions.opened || valuePopover.opened || colorDialog.visible
+    readonly property bool popupOpen: toolOptions.opened || valuePopover.opened || colorDialog.visible || customizeMenu.opened
 
     spacing: 8
 
@@ -23,21 +24,34 @@ Column {
     }
     function selectTool(t) { editor.tool = t }
     function openOptionsForDemo() { openOptions(mainPanel) }
-    function toolButton(t, icon, tip, key, filled) {
-        return { tool: t, icon: icon, tip: tip, key: key, filled: !!filled }
-    }
+    readonly property var entries: ToolbarCatalog.entries(AppSettings.toolbarItems)
 
-    readonly property var tools: [
-        toolButton(Editor.SelectTool, Icons.pointer, qsTr("Move & resize"), "V"),
-        toolButton(Editor.ArrowTool, Icons.arrow, qsTr("Arrow"), "A"),
-        toolButton(Editor.TextTool, Icons.text, qsTr("Text"), "T"),
-        toolButton(Editor.RectTool, Icons.rect, qsTr("Rectangle"), "R"),
-        toolButton(Editor.EllipseTool, Icons.ellipse, qsTr("Ellipse"), "E"),
-        toolButton(Editor.PenTool, Icons.pen, qsTr("Pen"), "P"),
-        toolButton(Editor.HighlighterTool, Icons.highlighter, qsTr("Highlighter"), "H"),
-        toolButton(Editor.BlurTool, Icons.blur, qsTr("Pixelate"), "B", true),
-        toolButton(Editor.CounterTool, Icons.counter, qsTr("Numbered step"), "N")
-    ]
+    function isChecked(item) {
+        if (item.kind === "tool") return editor.tool === item.value
+        if (item.kind === "shape") return editor.selectionShape === item.value
+        return false
+    }
+    function isEnabled(item) {
+        if (item.id === "undo") return editor.canUndo
+        if (item.id === "redo") return editor.canRedo
+        if (item.id === "scroll") return editor.selectionShape === Editor.RectShape
+        return true
+    }
+    function trigger(item) {
+        switch (item.kind) {
+        case "tool": selectTool(item.value); return
+        case "shape": editor.selectionShape = item.value; return
+        }
+        switch (item.id) {
+        case "undo": editor.undo(); break
+        case "redo": editor.redo(); break
+        case "scroll": editor.requestScrollCapture(); break
+        case "settings": editor.requestSettings(""); break
+        case "cancel": editor.requestClose(); break
+        case "save": editor.requestSave(); break
+        case "copy": editor.requestCopy(); break
+        }
+    }
 
     // ---- contextual bar above the main bar when flipped -------------------
     Panel {
@@ -47,53 +61,105 @@ Column {
         StyleControls { }
     }
 
-    // ---- main bar --------------------------------------------------------
+    // ---- main bar (buttons chosen in Settings → Toolbar) ---------------------
     Panel {
         id: mainPanel
         x: (bar.width - width) / 2
         pal: bar.pal
-
-        IconButton { pal: bar.pal; icon: Icons.selectRect; tip: qsTr("Rectangle region"); checked: bar.editor.selectionShape === Editor.RectShape; onClicked: bar.editor.selectionShape = Editor.RectShape }
-        IconButton { pal: bar.pal; icon: Icons.selectEllipse; dashedIcon: true; tip: qsTr("Ellipse region"); checked: bar.editor.selectionShape === Editor.EllipseShape; onClicked: bar.editor.selectionShape = Editor.EllipseShape }
-        IconButton { pal: bar.pal; icon: Icons.selectLasso; tip: qsTr("Freehand region"); checked: bar.editor.selectionShape === Editor.LassoShape; onClicked: bar.editor.selectionShape = Editor.LassoShape }
-        IconButton { pal: bar.pal; icon: Icons.selectPolygon; tip: qsTr("Polygon region"); hint: qsTr("Click points, double-click to close"); checked: bar.editor.selectionShape === Editor.PolygonShape; onClicked: bar.editor.selectionShape = Editor.PolygonShape }
-
-        Divider { pal: bar.pal }
+        onRightClicked: (px, py) => customizeMenu.popup(mainPanel, px, py)
 
         Repeater {
-            model: bar.tools
-            IconButton {
-                id: toolBtn
+            model: bar.entries
+            Loader {
                 required property var modelData
-                pal: bar.pal
-                icon: modelData.icon
-                filledIcon: modelData.filled
-                tip: modelData.tip
-                shortcut: modelData.key
-                hint: modelData.tool !== Editor.SelectTool ? qsTr("Double-click for options") : ""
-                checked: bar.editor.tool === modelData.tool
-                onClicked: bar.selectTool(modelData.tool)
-                onDoubleClicked: {
-                    bar.selectTool(modelData.tool)
-                    if (modelData.tool !== Editor.SelectTool)
-                        bar.openOptions(toolBtn)
-                }
+                readonly property var entry: modelData
+                sourceComponent: modelData.divider ? dividerComponent
+                               : modelData.kind === "pill" ? pillComponent : buttonComponent
             }
         }
+    }
 
+    Component {
+        id: dividerComponent
         Divider { pal: bar.pal }
+    }
+    Component {
+        id: buttonComponent
+        IconButton {
+            id: btn
+            readonly property var entry: parent ? parent.entry : ({})
+            pal: bar.pal
+            icon: entry.icon || ""
+            filledIcon: !!entry.filled
+            dashedIcon: !!entry.dashed
+            tip: entry.label || ""
+            shortcut: entry.shortcut || ""
+            hint: entry.kind === "tool" && entry.value !== Editor.SelectTool ? qsTr("Double-click for options")
+                  : (entry.hint || "")
+            checked: bar.isChecked(entry)
+            enabled: bar.isEnabled(entry)
+            onClicked: bar.trigger(entry)
+            onDoubleClicked: {
+                if (entry.kind !== "tool") return
+                bar.selectTool(entry.value)
+                if (entry.value !== Editor.SelectTool)
+                    bar.openOptions(btn)
+            }
+        }
+    }
+    Component {
+        id: pillComponent
+        Row {
+            readonly property var entry: parent ? parent.entry : ({})
+            Item { width: 4; height: 1 }
+            PillButton {
+                pal: bar.pal
+                icon: parent.entry.icon
+                label: parent.entry.label
+                primary: !!parent.entry.primary
+                tip: parent.entry.tip || ""
+                shortcut: parent.entry.shortcut || ""
+                onClicked: bar.trigger(parent.entry)
+            }
+        }
+    }
 
-        IconButton { pal: bar.pal; icon: Icons.undo; tip: qsTr("Undo"); shortcut: "Ctrl Z"; enabled: bar.editor.canUndo; onClicked: bar.editor.undo() }
-        IconButton { pal: bar.pal; icon: Icons.redo; tip: qsTr("Redo"); shortcut: "Ctrl Shift Z"; enabled: bar.editor.canRedo; onClicked: bar.editor.redo() }
-
-        Divider { pal: bar.pal }
-
-        IconButton { pal: bar.pal; icon: Icons.gear; tip: qsTr("Settings"); onClicked: bar.editor.requestSettings() }
-        IconButton { pal: bar.pal; icon: Icons.close; tip: qsTr("Cancel"); shortcut: "Esc"; onClicked: bar.editor.requestClose() }
-        Item { width: 4; height: 1 }
-        PillButton { pal: bar.pal; icon: Icons.save; label: qsTr("Save"); tip: qsTr("Save as…"); shortcut: "Ctrl S"; onClicked: bar.editor.requestSave() }
-        Item { width: 4; height: 1 }
-        PillButton { pal: bar.pal; icon: Icons.copy; label: qsTr("Copy"); primary: true; tip: qsTr("Copy to clipboard"); shortcut: "Ctrl C"; onClicked: bar.editor.requestCopy() }
+    // Right-click on the toolbar
+    T.Menu {
+        id: customizeMenu
+        width: 220
+        padding: 5
+        onClosed: if (bar.editor) bar.editor.forceActiveFocus()
+        background: Panel { pal: bar.pal }
+        delegate: T.MenuItem {
+            id: menuItem
+            implicitHeight: 34
+            leftPadding: 10
+            rightPadding: 10
+            contentItem: Row {
+                spacing: 9
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 16; height: 16
+                    path: Icons.sliders
+                    color: bar.pal.text
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: menuItem.text
+                    color: bar.pal.text
+                    font.pixelSize: 13
+                }
+            }
+            background: Rectangle {
+                radius: Theme.buttonRadius - 2
+                color: menuItem.highlighted ? bar.pal.hover : "transparent"
+            }
+        }
+        T.Action {
+            text: qsTr("Customize toolbar…")
+            onTriggered: bar.editor.requestSettings("toolbar")
+        }
     }
 
     // ---- contextual bar below the main bar --------------------------------

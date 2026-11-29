@@ -9,11 +9,25 @@ Item {
     default property alias content: row.data
     property int padding: 5
     property var pal: Theme.pal
+    signal rightClicked(real x, real y)
 
     implicitWidth: row.implicitWidth + padding * 2
     implicitHeight: row.implicitHeight + padding * 2
 
+    // Shader shadow on the GPU; a plain soft edge with light (software) rendering.
+    readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
+    Rectangle {
+        visible: panel.software
+        anchors.fill: bg
+        anchors.topMargin: 4
+        anchors.bottomMargin: -6
+        anchors.leftMargin: -1
+        anchors.rightMargin: -1
+        radius: bg.radius + 1
+        color: Qt.rgba(0, 0, 0, panel.pal.shadowOpacity * 0.45)
+    }
     RectangularShadow {
+        visible: !panel.software
         anchors.fill: bg
         offset.y: 10
         blur: 32
@@ -57,6 +71,7 @@ Item {
         hoverEnabled: true
         cursorShape: Qt.ArrowCursor
         onWheel: (wheel) => wheel.accepted = true
+        onPressed: (mouse) => { if (mouse.button === Qt.RightButton) panel.rightClicked(mouse.x, mouse.y) }
     }
 
     Row {

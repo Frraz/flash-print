@@ -59,6 +59,9 @@ T.Popup {
             { key: "blurMode", label: qsTr("Effect"), type: "segment",
               options: [{ text: qsTr("Pixelate"), value: 0 }, { text: qsTr("Blur"), value: 1 }] },
             { key: "intensity", label: qsTr("Strength"), type: "slider", from: 3, to: 40, step: 1 } ]
+        case Editor.LineTool: return [
+            { key: "dashed", label: qsTr("Dashed"), type: "switch" },
+            shadow ]
         case Editor.CounterTool: return [
             { key: "counterOutline", label: qsTr("Outlined"), type: "switch" },
             shadow,
@@ -69,7 +72,7 @@ T.Popup {
     }
 
     readonly property var toolName: [qsTr("Move"), qsTr("Arrow"), qsTr("Text"), qsTr("Rectangle"), qsTr("Ellipse"),
-                                     qsTr("Pen"), qsTr("Highlighter"), qsTr("Pixelate"), qsTr("Numbered step")]
+                                     qsTr("Pen"), qsTr("Highlighter"), qsTr("Pixelate"), qsTr("Numbered step"), qsTr("Line")]
 
     x: anchorX - width / 2
     y: above ? -height - 10 : (parent ? parent.height + 10 : 0)

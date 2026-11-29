@@ -40,6 +40,7 @@ Item {
         scale: area.pressed ? 0.95 : 1
         Behavior on scale { NumberAnimation { duration: 90 } }
         Icon {
+            visible: btn.icon !== ""
             anchors.verticalCenter: parent.verticalCenter
             width: 16
             height: 16
