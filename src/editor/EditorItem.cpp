@@ -10,6 +10,7 @@
 
 #include "app/Settings.h"
 #include "core/Render.h"
+#include "core/ToolbarLayout.h"
 
 using namespace fp;
 
@@ -139,8 +140,13 @@ void EditorItem::reset()
     m_windows.clear();
     m_hoverWindow = -1;
     m_showMagnifier = Settings::instance()->showMagnifier();
+    // A region shape hidden from the toolbar can't be switched back: use the rectangle.
+    if (!Settings::instance()->isToolbarItemShown(fp::regionItemId(int(m_selShape)))) {
+        m_selShape = SelShape::Rect;
+        emit selectionShapeChanged();
+    }
     m_tool = Settings::instance()->rememberLastTool()
-                 ? Tool(qBound(0, QSettings().value(QStringLiteral("style/lastTool"), 0).toInt(), int(Tool::Counter)))
+                 ? Tool(qBound(0, QSettings().value(QStringLiteral("style/lastTool"), 0).toInt(), int(kLastTool)))
                  : Tool::None;
     setDrag(Drag::None);
     setCursor(Qt::CrossCursor);
@@ -213,9 +219,23 @@ void EditorItem::loadDemo()
     selectAnnotation(2);
 }
 
+void EditorItem::setDemoContent(const QRectF &selection, const QVector<Annotation> &annotations, int tool,
+                                int selected)
+{
+    reset();
+    m_sel = Selection::fromRect(SelShape::Rect, selection);
+    m_hasSel = true;
+    m_anns = annotations;
+    m_tool = Tool(qBound(0, tool, int(kLastTool)));
+    emit toolChanged();
+    emit selectionChanged();
+    selectAnnotation(selected);
+    update();
+}
+
 void EditorItem::setTool(int tool)
 {
-    const Tool t = Tool(qBound(0, tool, int(Tool::Counter)));
+    const Tool t = Tool(qBound(0, tool, int(kLastTool)));
     finishTextEdit();
     if (m_drag == Drag::PolygonBuild)
         cancelBuild();
@@ -393,12 +413,23 @@ void EditorItem::requestClose()
     emit closeRequested();
 }
 
+void EditorItem::requestScrollCapture()
+{
+    finishTextEdit();
+    // Scrolling captures grow a rectangle downwards; other shapes can't be stitched.
+    if (!m_hasSel || m_sel.shape != SelShape::Rect || m_sel.rect.width() < 16 || m_sel.rect.height() < 16)
+        return;
+    emit scrollCaptureRequested(m_sel.rect);
+}
+
 void EditorItem::updateEditingText(const QString &text)
 {
     if (m_editingIndex < 0 || m_editingIndex >= m_anns.size())
         return;
+    const Chrome before = chrome();
+    const QRectF old = annotationArea(m_editingIndex);
     m_anns[m_editingIndex].text = text;
-    update();
+    updateChanged(before, old | annotationArea(m_editingIndex));
 }
 
 void EditorItem::finishTextEdit()
@@ -575,7 +606,7 @@ int EditorItem::annotationAt(const QPointF &pos) const
 
 QVector<QPointF> EditorItem::annotationHandles(const Annotation &a) const
 {
-    if (a.type == Tool::Arrow)
+    if (isLineLike(a.type))
         return {a.p1, a.p2};
     if (isRectLike(a.type)) {
         const QRectF r = a.rect();
@@ -797,6 +828,10 @@ void EditorItem::mouseMoveEvent(QMouseEvent *e)
 {
     const QPointF pos = e->position();
     const bool shift = e->modifiers() & Qt::ShiftModifier;
+    const Chrome before = chrome();
+    const int annIndex = m_drag == Drag::DrawAnnotation ? m_drawingIndex
+                       : (m_drag == Drag::MoveAnnotation || m_drag == Drag::ResizeAnnotation) ? m_selectedAnn : -1;
+    const QRectF annBefore = annotationArea(annIndex);
     m_cursor = pos;
     m_hovering = true;
 
@@ -836,7 +871,7 @@ void EditorItem::mouseMoveEvent(QMouseEvent *e)
         if (m_drawingIndex < 0 || m_drawingIndex >= m_anns.size())
             break;
         Annotation &a = m_anns[m_drawingIndex];
-        if (a.type == Tool::Arrow)
+        if (isLineLike(a.type))
             a.p2 = shift ? constrain45(a.p1, pos) : pos;
         else if (isRectLike(a.type))
             a.p2 = shift ? constrainSquare(a.p1, pos) : pos;
@@ -854,7 +889,7 @@ void EditorItem::mouseMoveEvent(QMouseEvent *e)
     }
     case Drag::ResizeAnnotation: {
         Annotation a = m_dragStartAnn;
-        if (a.type == Tool::Arrow) {
+        if (isLineLike(a.type)) {
             const QPointF anchor = m_handle == 0 ? a.p2 : a.p1;
             const QPointF p = shift ? constrain45(anchor, pos) : pos;
             (m_handle == 0 ? a.p1 : a.p2) = p;
@@ -872,7 +907,7 @@ void EditorItem::mouseMoveEvent(QMouseEvent *e)
     case Drag::None:
         break;
     }
-    update();
+    updateChanged(before, annBefore | annotationArea(annIndex));
 }
 
 void EditorItem::mouseReleaseEvent(QMouseEvent *e)
@@ -926,7 +961,7 @@ void EditorItem::mouseReleaseEvent(QMouseEvent *e)
             break;
         Annotation &a = m_anns[i];
         bool tiny = false;
-        if (a.type == Tool::Arrow)
+        if (isLineLike(a.type))
             tiny = QLineF(a.p1, a.p2).length() < 6;
         else if (isRectLike(a.type))
             tiny = a.rect().width() < 3 || a.rect().height() < 3;
@@ -970,17 +1005,12 @@ void EditorItem::mouseDoubleClickEvent(QMouseEvent *e)
 
 void EditorItem::hoverMoveEvent(QHoverEvent *e)
 {
-    bool needed = magnifierVisible() || m_drag == Drag::PolygonBuild;
+    const Chrome before = chrome();
     m_cursor = e->position();
     m_hovering = true;
     updateCursorShape(m_cursor);
-    const int hw = (!m_hasSel && m_drag == Drag::None) ? windowAt(m_cursor) : -1;
-    if (hw != m_hoverWindow) {
-        m_hoverWindow = hw;
-        needed = true;
-    }
-    if (needed || magnifierVisible())
-        update();
+    m_hoverWindow = (!m_hasSel && m_drag == Drag::None) ? windowAt(m_cursor) : -1;
+    updateChanged(before);
 }
 
 void EditorItem::hoverLeaveEvent(QHoverEvent *)
@@ -1039,6 +1069,8 @@ void EditorItem::keyPressEvent(QKeyEvent *e)
     case Qt::Key_H: setTool(HighlighterTool); break;
     case Qt::Key_B: setTool(BlurTool); break;
     case Qt::Key_N: setTool(CounterTool); break;
+    case Qt::Key_L: setTool(LineTool); break;
+    case Qt::Key_S: requestScrollCapture(); break;
     default: e->ignore(); return;
     }
     e->accept();
@@ -1051,10 +1083,22 @@ void EditorItem::keyPressEvent(QKeyEvent *e)
 void EditorItem::paint(QPainter *p)
 {
     const QRectF full = boundingRect();
-    if (m_screen.isNull())
-        p->fillRect(full, QColor(18, 20, 26));
-    else
-        p->drawImage(full, m_screen);
+    // Only the dirty area is repainted (see updateChanged()).
+    const QRectF area = p->hasClipping() ? p->clipBoundingRect().intersected(full) : full;
+    if (area.isEmpty())
+        return;
+    if (s_debugPaint) {
+        static qint64 frames = 0;
+        qInfo("paint #%lld: %.0f×%.0f (%.1f%% of screen)", ++frames, area.width(), area.height(),
+              100.0 * area.width() * area.height() / qMax(1.0, full.width() * full.height()));
+    }
+    if (m_screen.isNull()) {
+        p->fillRect(area, QColor(18, 20, 26));
+    } else {
+        const qreal s = imageScale();
+        const QRectF src(area.topLeft() * s, area.size() * s);
+        p->drawImage(area, m_screen, src);
+    }
 
     p->setRenderHint(QPainter::Antialiasing, true);
 
@@ -1076,7 +1120,7 @@ void EditorItem::paint(QPainter *p)
 
     QPainterPath dim;
     dim.setFillRule(Qt::OddEvenFill);
-    dim.addRect(full);
+    dim.addRect(area.adjusted(-1, -1, 1, 1));
     if (!selPath.isEmpty())
         dim.addPath(selPath);
     p->fillPath(dim, QColor(8, 10, 16, qRound(dimAlpha() * 255)));
@@ -1086,8 +1130,10 @@ void EditorItem::paint(QPainter *p)
         p->save();
         p->setClipPath(m_sel.path());
         const RenderContext ctx{&m_screen, imageScale()};
-        for (const Annotation &a : m_anns)
-            paintAnnotation(*p, a, ctx);
+        for (int i = 0; i < m_anns.size(); ++i) {
+            if (annotationArea(i).intersects(area))
+                paintAnnotation(*p, m_anns[i], ctx);
+        }
         p->restore();
     }
 
@@ -1125,7 +1171,7 @@ void EditorItem::paint(QPainter *p)
     // Selected annotation
     if (m_selectedAnn >= 0 && m_selectedAnn < m_anns.size() && m_drag != Drag::DrawAnnotation) {
         const Annotation &a = m_anns[m_selectedAnn];
-        if (a.type != Tool::Arrow) {
+        if (!isLineLike(a.type)) {
             p->setBrush(Qt::NoBrush);
             const qreal m = 4;
             const QRectF box = a.bounds().adjusted(-m, -m, m, m);
@@ -1151,6 +1197,98 @@ void EditorItem::paint(QPainter *p)
         paintMagnifier(*p);
 }
 
+namespace {
+bool samePath(const Selection &a, const Selection &b)
+{
+    return a.shape == b.shape && a.rect == b.rect && a.norm == b.norm;
+}
+} // namespace
+
+QRectF EditorItem::annotationArea(int index) const
+{
+    if (index < 0 || index >= m_anns.size())
+        return {};
+    const Annotation &a = m_anns[index];
+    // Room for shadows, outlines, round caps and the selection box/handles.
+    const qreal m = 10 + a.width * 1.5;
+    return a.bounds().adjusted(-m, -m, m, m);
+}
+
+QRectF EditorItem::sizeLabelBox(const QRectF &sel) const
+{
+    if (sel.width() < 1 || sel.height() < 1)
+        return {};
+    const qreal s = imageScale();
+    const QString label = QStringLiteral("%1 × %2").arg(qRound(sel.width() * s)).arg(qRound(sel.height() * s));
+    QFont f = textFont(12);
+    f.setWeight(QFont::Medium);
+    const QFontMetricsF fm(f);
+    const QSizeF size(fm.horizontalAdvance(label) + 16, fm.height() + 8);
+    QPointF pos = sel.topLeft() - QPointF(0, size.height() + 8);
+    if (pos.y() < 4)
+        pos = sel.topLeft() + QPointF(8, 8);
+    pos.setX(qBound(4.0, pos.x(), width() - size.width() - 4));
+    return QRectF(pos, size);
+}
+
+QRectF EditorItem::magnifierBox() const
+{
+    constexpr qreal side = 15 * 8;
+    QPointF origin = m_cursor + QPointF(26, 26);
+    if (origin.x() + side > width() - 4)
+        origin.setX(m_cursor.x() - 26 - side);
+    if (origin.y() + side + 30 > height() - 4)
+        origin.setY(m_cursor.y() - 26 - side - 30);
+    return QRectF(origin, QSizeF(side, side));
+}
+
+EditorItem::Chrome EditorItem::chrome() const
+{
+    constexpr qreal m = 12; // handles, outline
+    Chrome c;
+    const bool showsSel = m_hasSel || (m_drag == Drag::NewSelection && m_sel.rect.width() > 0);
+    if (showsSel) {
+        c.selection = m_sel.rect.adjusted(-m, -m, m, m) | sizeLabelBox(m_sel.rect).adjusted(-2, -2, 2, 2);
+    }
+    if (m_drag == Drag::Lasso || m_drag == Drag::PolygonBuild) {
+        QPolygonF poly(m_build);
+        if (m_drag == Drag::PolygonBuild && m_hovering)
+            poly << m_cursor;
+        const QRectF b = poly.boundingRect();
+        c.build = b.adjusted(-m, -m, m, m) | sizeLabelBox(b).adjusted(-2, -2, 2, 2);
+    }
+    if (m_hoverWindow >= 0 && m_hoverWindow < m_windows.size())
+        c.window = m_windows[m_hoverWindow].adjusted(-m, -m, m, m);
+    if (m_selectedAnn >= 0 && m_drag != Drag::DrawAnnotation)
+        c.selected = annotationArea(m_selectedAnn);
+    if (magnifierVisible())
+        c.magnifier = magnifierBox().adjusted(-4, -4, 4, 34);
+    return c;
+}
+
+void EditorItem::updateChanged(const Chrome &before, const QRectF &extra)
+{
+    const Chrome now = chrome();
+    QRectF dirty = extra;
+    auto changed = [&dirty](const QRectF &a, const QRectF &b) {
+        if (a != b)
+            dirty |= a | b;
+    };
+    // The region's outline and dimming change wherever its shape moved.
+    if (before.selection != now.selection || !samePath(m_lastPaintedSel, m_sel))
+        dirty |= before.selection | now.selection;
+    m_lastPaintedSel = m_sel;
+    changed(before.build, now.build);
+    changed(before.window, now.window);
+    changed(before.selected, now.selected);
+    changed(before.magnifier, now.magnifier);
+    if (dirty.isEmpty())
+        return;
+    const QRect r = dirty.toAlignedRect().adjusted(-2, -2, 2, 2).intersected(boundingRect().toAlignedRect());
+    if (!r.isEmpty())
+        update(r);
+}
+
 void EditorItem::paintHandle(QPainter &p, const QPointF &c, bool accent) const
 {
     p.save();
@@ -1166,19 +1304,13 @@ void EditorItem::paintHandle(QPainter &p, const QPointF &c, bool accent) const
 
 void EditorItem::paintSizeLabel(QPainter &p, const QRectF &sel) const
 {
-    if (sel.width() < 1 || sel.height() < 1)
+    const QRectF box = sizeLabelBox(sel);
+    if (box.isEmpty())
         return;
     const qreal s = imageScale();
     const QString label = QStringLiteral("%1 × %2").arg(qRound(sel.width() * s)).arg(qRound(sel.height() * s));
     QFont f = textFont(12);
     f.setWeight(QFont::Medium);
-    const QFontMetricsF fm(f);
-    const QSizeF size(fm.horizontalAdvance(label) + 16, fm.height() + 8);
-    QPointF pos = sel.topLeft() - QPointF(0, size.height() + 8);
-    if (pos.y() < 4)
-        pos = sel.topLeft() + QPointF(8, 8);
-    pos.setX(qBound(4.0, pos.x(), width() - size.width() - 4));
-    const QRectF box(pos, size);
 
     p.save();
     p.setPen(Qt::NoPen);
@@ -1196,13 +1328,7 @@ void EditorItem::paintMagnifier(QPainter &p) const
     constexpr qreal zoom = 8;
     const qreal side = cells * zoom;
     const qreal s = imageScale();
-
-    QPointF origin = m_cursor + QPointF(26, 26);
-    if (origin.x() + side > width() - 4)
-        origin.setX(m_cursor.x() - 26 - side);
-    if (origin.y() + side + 30 > height() - 4)
-        origin.setY(m_cursor.y() - 26 - side - 30);
-    const QRectF box(origin, QSizeF(side, side));
+    const QRectF box = magnifierBox();
 
     const QPoint center = (m_cursor * s).toPoint();
     const QRect src(center.x() - cells / 2, center.y() - cells / 2, cells, cells);
@@ -1289,6 +1415,7 @@ const char *toolKey(Tool t)
     case Tool::Highlighter: return "highlighter";
     case Tool::Blur: return "blur";
     case Tool::Counter: return "counter";
+    case Tool::Line: return "line";
     case Tool::None: break;
     }
     return "none";
@@ -1298,7 +1425,7 @@ const char *toolKey(Tool t)
 void EditorItem::loadToolOptions()
 {
     QSettings s;
-    for (int t = int(Tool::Arrow); t <= int(Tool::Counter); ++t) {
+    for (int t = int(Tool::Arrow); t <= int(kLastTool); ++t) {
         Annotation a;
         a.type = Tool(t);
         for (const QString &key : Annotation::optionKeys(a.type)) {
@@ -1378,10 +1505,10 @@ void EditorItem::restartNumbering()
     emit optionsChanged();
 }
 
-void EditorItem::requestSettings()
+void EditorItem::requestSettings(const QString &page)
 {
     finishTextEdit();
-    emit settingsRequested();
+    emit settingsRequested(page);
 }
 
 qreal EditorItem::dimAlpha() const

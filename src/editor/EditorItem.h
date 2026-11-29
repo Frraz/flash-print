@@ -36,7 +36,7 @@ class EditorItem : public QQuickPaintedItem
     Q_PROPERTY(bool hasWindows READ hasWindows NOTIFY windowsChanged)
 
 public:
-    enum ToolKind { SelectTool = 0, ArrowTool, TextTool, RectTool, EllipseTool, PenTool, HighlighterTool, BlurTool, CounterTool };
+    enum ToolKind { SelectTool = 0, ArrowTool, TextTool, RectTool, EllipseTool, PenTool, HighlighterTool, BlurTool, CounterTool, LineTool };
     Q_ENUM(ToolKind)
     enum ShapeKind { RectShape = 0, EllipseShape, LassoShape, PolygonShape };
     Q_ENUM(ShapeKind)
@@ -51,6 +51,8 @@ public:
     void clearScreenImage();
     QImage renderResult() const;
     void loadDemo();
+    // Demo renderer: a ready-made selection with annotations.
+    void setDemoContent(const QRectF &selection, const QVector<fp::Annotation> &annotations, int tool, int selected);
 
     int tool() const { return int(m_tool); }
     void setTool(int tool);
@@ -87,7 +89,8 @@ public:
     Q_INVOKABLE void restartNumbering();
     // Average perceived luminance (0..1) of what is drawn under `rect`.
     Q_INVOKABLE qreal luminanceAt(const QRectF &rect) const;
-    Q_INVOKABLE void requestSettings();
+    // page: a settings page key ("toolbar", "about"…), or empty for the last one.
+    Q_INVOKABLE void requestSettings(const QString &page = {});
 
     Q_INVOKABLE void undo();
     Q_INVOKABLE void redo();
@@ -98,6 +101,8 @@ public:
     Q_INVOKABLE void requestCopy();
     Q_INVOKABLE void requestSave();
     Q_INVOKABLE void requestClose();
+    // Starts a scrolling capture of the (rectangular) selection.
+    Q_INVOKABLE void requestScrollCapture();
     Q_INVOKABLE void updateEditingText(const QString &text);
     Q_INVOKABLE void finishTextEdit();
 
@@ -116,7 +121,8 @@ signals:
     void copyRequested();
     void saveRequested();
     void closeRequested();
-    void settingsRequested();
+    void scrollCaptureRequested(const QRectF &rect);
+    void settingsRequested(const QString &page);
     void optionsChanged();
     void screenChanged();
     void windowsChanged();
@@ -160,6 +166,17 @@ private:
     template<typename Fn> void applyToSelected(Fn fn);
     void updateCursorShape(const QPointF &pos);
     bool magnifierVisible() const;
+
+    // Partial repaints: only what changed is painted and uploaded to the GPU,
+    // instead of the whole (often 4K) screen on every mouse move.
+    struct Chrome {
+        QRectF selection, build, window, selected, magnifier;
+    };
+    Chrome chrome() const;
+    void updateChanged(const Chrome &before, const QRectF &extra = {});
+    QRectF annotationArea(int index) const;
+    QRectF sizeLabelBox(const QRectF &sel) const;
+    QRectF magnifierBox() const;
 
     void paintHandle(QPainter &p, const QPointF &c, bool accent) const;
     void paintSizeLabel(QPainter &p, const QRectF &sel) const;
@@ -210,4 +227,6 @@ private:
     bool m_showMagnifier = true;
     QVector<QRectF> m_windows;
     int m_hoverWindow = -1;
+    fp::Selection m_lastPaintedSel;
+    static inline const bool s_debugPaint = qEnvironmentVariableIsSet("FP_DEBUG_PAINT");
 };
