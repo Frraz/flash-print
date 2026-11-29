@@ -1,0 +1,39 @@
+#pragma once
+
+#include <QImage>
+#include <QObject>
+#include <QVariantMap>
+
+// Grabs the whole desktop. On Wayland this goes through the
+// org.freedesktop.portal.Screenshot portal (the only sanctioned way);
+// elsewhere QScreen::grabWindow is used.
+class ScreenCapture : public QObject
+{
+    Q_OBJECT
+public:
+    explicit ScreenCapture(QObject *parent = nullptr);
+
+    // interactive: let the system show its own picker (window/area/screen).
+    void grab(bool interactive = false);
+    bool inProgress() const { return m_inProgress; }
+    // True on Wayland, where the XDG portal (and its window picker) is used.
+    static bool usePortal();
+
+signals:
+    void captured(const QImage &image);
+    void failed(const QString &reason, bool cancelled);
+
+private slots:
+    void onPortalResponse(uint response, const QVariantMap &results);
+
+private:
+    static QImage grabWithQt();
+    void grabWithPortal(bool interactive);
+    void connectRequest(const QString &path);
+    void disconnectRequest();
+    void finish(const QImage &image, const QString &error, bool cancelled = false);
+
+    bool m_inProgress = false;
+    int m_tokenCounter = 0;
+    QString m_requestPath;
+};

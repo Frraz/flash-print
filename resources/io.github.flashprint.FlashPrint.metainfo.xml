@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.flashprint.FlashPrint</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Flash Print</name>
+  <summary>Fast, beautiful screenshots with editable annotations</summary>
+  <description>
+    <p>Press Print Screen, select any area — rectangle, ellipse, freehand or polygon — and annotate it with arrows, text, shapes, highlights, pixelation and numbered steps. Everything stays editable until you copy or save.</p>
+  </description>
+  <url type="homepage">https://github.com/Frraz/flash-print</url>
+  <url type="bugtracker">https://github.com/Frraz/flash-print/issues</url>
+  <url type="help">https://github.com/Frraz/flash-print/tree/main/docs</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/Frraz/flash-print/main/docs/images/editor-dark.png</image>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="0.3.0" date="2026-11-28"/>
+  </releases>
+  <launchable type="desktop-id">io.github.flashprint.FlashPrint.desktop</launchable>
+  <categories><category>Utility</category><category>Graphics</category></categories>
+  <content_rating type="oars-1.1"/>
+</component>

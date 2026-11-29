@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://github.com/Frraz/flash-print/tree/main/docs
+    about: Installation, usage, settings and troubleshooting guides.
+  - name: Security vulnerability
+    url: https://github.com/Frraz/flash-print/security/advisories/new
+    about: Report security problems privately.

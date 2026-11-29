@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Flash Print
+GenericName=Screenshot Tool
+Comment=Fast, beautiful screenshots with editable annotations
+Exec=flashprint
+Icon=io.github.flashprint.FlashPrint
+Terminal=false
+Categories=Utility;Graphics;
+Keywords=screenshot;print;capture;snip;annotate;
+StartupNotify=false
+Actions=Capture;
+
+[Desktop Action Capture]
+Name=Capture screen
+Exec=flashprint --capture

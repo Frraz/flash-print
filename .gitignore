@@ -1,0 +1,14 @@
+build/
+build-*/
+.cache/
+*.user
+compile_commands.json
+.vscode/
+.idea/
+AppDir/
+.appimage-tools/
+*.AppImage
+*.deb
+*.dmg
+deploy/
+_CPack_Packages/

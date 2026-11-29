@@ -1,0 +1,145 @@
+name: Release
+
+# Builds the installers for every platform and attaches them to a *draft*
+# GitHub release. Review the draft and click "Publish release".
+#   git tag v0.3.0 && git push origin v0.3.0
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  QT_VERSION: '6.9.*'
+
+jobs:
+  linux-appimage:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libxcb-cursor0 libxkbcommon-x11-0 libfuse2 libgl1-mesa-dev libxcb1-dev
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          arch: linux_gcc_64
+          cache: true
+      - name: Build
+        run: |
+          cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DFLASHPRINT_BUILD_TESTS=OFF -DFLASHPRINT_REQUIRE_TRANSLATIONS=ON
+          cmake --build build-release
+      - name: AppImage
+        run: packaging/linux/build-appimage.sh build-release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-appimage
+          path: FlashPrint-x86_64.AppImage
+
+  linux-deb:
+    runs-on: ubuntu-latest
+    # Built against the distro's own Qt (6.10) so the package uses system libraries.
+    container: ubuntu:26.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y build-essential cmake ninja-build dpkg-dev file libxcb1-dev \
+            qt6-base-dev qt6-declarative-dev qt6-tools-dev qt6-l10n-tools qt6-wayland
+      - name: Build and package
+        run: |
+          cmake -S . -B build-deb -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DFLASHPRINT_BUILD_TESTS=OFF -DFLASHPRINT_REQUIRE_TRANSLATIONS=ON
+          cmake --build build-deb
+          cd build-deb && cpack -G DEB
+          cp flashprint_*_amd64.deb ../FlashPrint-amd64.deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-deb
+          path: FlashPrint-amd64.deb
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          arch: win64_msvc2022_64
+          cache: true
+      - name: Build
+        shell: pwsh
+        run: |
+          cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DFLASHPRINT_BUILD_TESTS=OFF -DFLASHPRINT_REQUIRE_TRANSLATIONS=ON
+          cmake --build build-release
+      - name: Deploy Qt
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force deploy | Out-Null
+          Copy-Item build-release/flashprint.exe deploy/
+          windeployqt --release --qmldir qml --no-translations --compiler-runtime deploy/flashprint.exe
+      - name: Installer
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart('v')
+          if (-not ($version -match '^\d')) { $version = "0.0.0" }
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) { choco install innosetup -y --no-progress }
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" }
+          & $iscc "/DAppVersion=$version" "/DSourceDir=$PWD\deploy" "/O$PWD" packaging\windows\flashprint.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: FlashPrint-Windows-x64-Setup.exe
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          arch: clang_64
+          cache: true
+      - name: Build (universal)
+        run: |
+          brew install ninja
+          cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DFLASHPRINT_BUILD_TESTS=OFF -DFLASHPRINT_REQUIRE_TRANSLATIONS=ON \
+                -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0
+          cmake --build build-release
+      - name: Bundle and disk image
+        run: |
+          cd build-release
+          mv flashprint.app "Flash Print.app"
+          macdeployqt "Flash Print.app" -qmldir=../qml
+          # Ad-hoc signature: required to run on Apple Silicon (no Developer ID yet).
+          codesign --force --deep --sign - "Flash Print.app"
+          mkdir dmg && cp -R "Flash Print.app" dmg/ && ln -s /Applications dmg/Applications
+          hdiutil create -volname "Flash Print" -srcfolder dmg -ov -format UDZO ../FlashPrint-macOS.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: FlashPrint-macOS.dmg
+
+  publish:
+    needs: [linux-appimage, linux-deb, windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          generate_release_notes: true
+          files: dist/*

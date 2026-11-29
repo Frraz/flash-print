@@ -1,0 +1,23 @@
+// Windows resources: executable icon and version info.
+IDI_ICON1 ICON "../../resources/icons/flashprint.ico"
+
+1 VERSIONINFO
+FILEVERSION 0,3,0,0
+PRODUCTVERSION 0,3,0,0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "Flash Print contributors"
+      VALUE "FileDescription", "Flash Print"
+      VALUE "ProductName", "Flash Print"
+      VALUE "LegalCopyright", "MIT License"
+      VALUE "OriginalFilename", "flashprint.exe"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

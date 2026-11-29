@@ -1,0 +1,55 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting! Please check [Troubleshooting](https://github.com/Frraz/flash-print/blob/main/docs/troubleshooting.md) first.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Press Shift+Print Screen
+        2. Paste in …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Flash Print version
+      description: Run `flashprint --version` or see Settings → About.
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options: [AppImage, .deb package, Windows installer, macOS .dmg, scripts/install.sh, Built from source]
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: Ubuntu 26.04 / Windows 11 24H2 / macOS 15.2
+    validations:
+      required: true
+  - type: input
+    id: desktop
+    attributes:
+      label: Linux desktop and session
+      description: For example "GNOME 50, Wayland". Session type comes from `echo $XDG_SESSION_TYPE`.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Terminal output
+      description: Run `flashprint --quit`, then `flashprint` in a terminal, reproduce the problem and paste the output.
+      render: text
