@@ -10,7 +10,19 @@ Open Settings from the tray menu, the ⚙ button in the editor toolbar, or `flas
 | --- | --- |
 | Language | Interface language. *System default* follows your computer. Switching takes effect immediately. |
 | Start at login | Starts Flash Print in the tray when you log in, so captures open instantly. Uses the XDG autostart folder on Linux, the *Run* registry key on Windows and a LaunchAgent on macOS. |
-| Toolbar appearance | *Automatic* picks a light toolbar over dark content and a dark one over light content. *Light* and *Dark* force one. |
+| Light rendering | Draws with the processor instead of the graphics card: for older computers, virtual machines and graphics driver problems. Takes effect after a restart (**Restart now** appears when needed). Flash Print turns it on by itself if the graphics card fails. |
+
+## Toolbar
+
+Choose which buttons appear after you select an area, and in what order: **drag the buttons in the preview** to rearrange them. The toolbar starts with the essentials (Move, Arrow, Line, Pen, Text, Undo, Redo, Scrolling capture, Settings, Cancel, Save, Copy); everything else is one switch away. Right-clicking the toolbar in the editor opens this page.
+
+| Option | What it does |
+| --- | --- |
+| Region shapes | Rectangle, ellipse, freehand and polygon regions. When none is shown, areas are rectangles. |
+| Drawing tools, History, Capture, Actions | Show or hide each button. Hidden tools keep their keyboard shortcuts. Copy or Save must stay. |
+| Restore default | Back to the original buttons in the original order, undoing every change. |
+| Show all | Adds every hidden button, each next to its group. |
+| Toolbar colors | *Automatic* picks a light toolbar over dark content and a dark one over light content. *Light* and *Dark* force one. |
 
 ## Shortcuts
 

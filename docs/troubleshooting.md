@@ -67,3 +67,42 @@ The installer isn't signed with a paid code-signing certificate yet. Click **Mor
 - operating system and version; on Linux, desktop (GNOME, KDE…) and Wayland or X11 (`echo $XDG_SESSION_TYPE`);
 - what you did, what you expected and what happened;
 - output from running `flashprint` in a terminal, if any.
+
+## Scrolling capture
+
+**It asks which screen to share every time.** Your portal doesn't support remembering the choice (it needs xdg-desktop-portal 1.12+ with ScreenCast version 4). Pick the screen with your selection.
+
+**"Share the screen that contains the selected area."** Another monitor was picked. The choice was forgotten; start the scrolling capture again and pick the right one.
+
+**The frame turns orange ("Too fast").** Two consecutive pictures had nothing in common. Scroll back up a little until it continues, then scroll more slowly. Pages that animate while scrolling (parallax, autoplaying video) can also cause this.
+
+**The panel and frame disappeared.** Clicking the page underneath gives it focus, and some desktops then raise it above Flash Print. Just scroll, without clicking. Press <kbd>Esc</kbd> or click the Flash Print panel to get back.
+
+**Scrolling capture is slow on Wayland.** Flash Print was built without PipeWire headers or `libpipewire-0.3` isn't installed, so it falls back to one screenshot at a time. Install `libpipewire-0.3-0` (it's present on virtually every modern desktop) and, when building yourself, `libpipewire-0.3-dev`.
+
+## Screen capture permission is always refused (GNOME/Wayland)
+
+The desktop identifies apps by how they were started. Flash Print moves itself into its own systemd scope at start-up (`app-io.github.flashprint.FlashPrint-<pid>.scope`), so the permission belongs to Flash Print even when it's started from a terminal or an IDE, and clicking **Allow** removes an earlier refusal so the system asks again.
+
+If it still refuses, check which app the permission is stored for:
+
+```sh
+gdbus call --session --dest org.freedesktop.impl.portal.PermissionStore \
+  --object-path /org/freedesktop/impl/portal/PermissionStore \
+  --method org.freedesktop.impl.portal.PermissionStore.Lookup screenshot screenshot
+```
+
+`'io.github.flashprint.FlashPrint': ['yes']` is what you want. To make the system ask again, remove the entry:
+
+```sh
+gdbus call --session --dest org.freedesktop.impl.portal.PermissionStore \
+  --object-path /org/freedesktop/impl/portal/PermissionStore \
+  --method org.freedesktop.impl.portal.PermissionStore.DeletePermission screenshot screenshot io.github.flashprint.FlashPrint
+```
+
+## Flash Print feels slow
+
+- Make sure you run a **Release** build (installers and `./scripts/install.sh` are). Builds made with `-DCMAKE_BUILD_TYPE=Debug` are several times slower.
+- On older computers, virtual machines or with graphics driver problems, turn on **Settings → General → Light rendering**.
+- To see what the editor repaints, start it with `FP_DEBUG_PAINT=1 flashprint` from a terminal: moving the mouse should repaint only a small part of the screen.
+

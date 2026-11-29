@@ -1,6 +1,6 @@
 # Releasing
 
-Installers for every platform are built by GitHub Actions (`.github/workflows/release.yml`) and attached to a **draft** release. Nothing is published until you review it.
+Installers for every platform are built by GitHub Actions (`.github/workflows/release.yml`) and **published as the latest release** when a `v*` tag is pushed. The release notes are the version's section of `CHANGELOG.md`, with download links on top.
 
 ## Steps
 
@@ -10,8 +10,8 @@ Installers for every platform are built by GitHub Actions (`.github/workflows/re
 4. **Commit and push** to `main`, and wait for CI to pass.
 5. **Tag** the release:
    ```sh
-   git tag v0.3.0
-   git push origin v0.3.0
+   git tag v0.4.0
+   git push origin v0.4.0
    ```
 6. The *Release* workflow builds, in parallel:
 
@@ -23,11 +23,13 @@ Installers for every platform are built by GitHub Actions (`.github/workflows/re
    | `FlashPrint-macOS.dmg` | macOS, universal (Apple Silicon + Intel), `macdeployqt`, ad-hoc signed |
    | `SHA256SUMS.txt` | Checksums of all of the above |
 
-7. Open **Releases** on GitHub, review the draft (notes are generated from merged pull requests; add highlights from the changelog) and click **Publish release**.
+7. When all jobs are green (about 15 minutes), the release is public. Open **Releases** on GitHub to check it.
 
-The README's download links point to `releases/latest/download/<file>`, so they switch to the new version as soon as it's published. Keep the file names unchanged.
+The README's download buttons point to `releases/latest/download/<file>`, so they switch to the new version as soon as it's published. Keep the file names unchanged.
 
-You can also run the workflow by hand from the **Actions** tab (*Release → Run workflow*) to test packaging without a tag.
+To test packaging without releasing, run the workflow by hand from the **Actions** tab (*Release → Run workflow*): it creates a **draft** that only you can see; delete it afterwards.
+
+If a tagged build fails, fix it, then move the tag (`git tag -f v0.4.0 && git push -f origin v0.4.0`) to run it again.
 
 ## Signing (future)
 

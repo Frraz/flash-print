@@ -4,6 +4,8 @@
 - [Selecting](#selecting)
 - [Annotating](#annotating)
 - [Tool options](#tool-options)
+- [Scrolling capture](#scrolling-capture)
+- [Customizing the toolbar](#customizing-the-toolbar)
 - [Copying and saving](#copying-and-saving)
 - [From the command line](#from-the-command-line)
 
@@ -27,7 +29,7 @@ When the screen freezes, everything outside your selection is darkened so you ca
 - **Click** without dragging to select the window under the cursor (X11).
 - <kbd>Ctrl</kbd>+<kbd>A</kbd> selects the whole screen.
 
-Pick a different region shape in the toolbar:
+Other region shapes can be added to the toolbar in **Settings → Toolbar** (they're hidden by default, so areas are rectangles):
 
 | Shape | How |
 | --- | --- |
@@ -48,6 +50,7 @@ Choose a tool in the toolbar (or press its letter) and draw inside the selection
 | --- | --- | --- |
 | Move & resize | <kbd>V</kbd> | Move or resize the selection and annotations. |
 | Arrow | <kbd>A</kbd> | <kbd>Shift</kbd> snaps to 45°. |
+| Line | <kbd>L</kbd> | Straight line. <kbd>Shift</kbd> snaps to 45°. |
 | Text | <kbd>T</kbd> | Click and type. <kbd>Enter</kbd> finishes, <kbd>Shift</kbd>+<kbd>Enter</kbd> adds a line. |
 | Rectangle | <kbd>R</kbd> | <kbd>Shift</kbd> for a square. |
 | Ellipse | <kbd>E</kbd> | <kbd>Shift</kbd> for a circle. |
@@ -72,6 +75,7 @@ Choose a tool in the toolbar (or press its letter) and draw inside the selection
 | Tool | Options |
 | --- | --- |
 | Arrow | Heads (end, both, none) · shape (tapered or uniform) · shadow |
+| Line | Dashed · shadow |
 | Text | Style (outline, label, plain) · outline width · bold · italic · shadow |
 | Rectangle | Fill (none, tint, solid) · corner radius · dashed · shadow |
 | Ellipse | Fill · dashed · shadow |
@@ -81,6 +85,31 @@ Choose a tool in the toolbar (or press its letter) and draw inside the selection
 | Numbered step | Outlined · shadow · restart numbering at 1 |
 
 <p align="center"><img src="images/tool-options.png" width="640" alt="Options for the Rectangle tool"></p>
+
+## Scrolling capture
+
+Captures something longer than the screen (a web page, a chat, a document) by stitching it together while you scroll.
+
+1. Select the area that scrolls (for example the page inside the browser, without the tabs).
+2. Click **Scrolling capture** in the toolbar or press <kbd>S</kbd>.
+3. The screen unfreezes and a frame stays around the area. **Scroll down with the mouse wheel**, without clicking: the panel next to it shows the image growing.
+4. Press **Done** (<kbd>Enter</kbd>), then **Copy** (<kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Enter</kbd>) or **Save** (<kbd>Ctrl</kbd>+<kbd>S</kbd>). <kbd>Esc</kbd> goes back to the editor.
+
+Tips:
+
+- Scroll at a steady, moderate pace. If the frame turns orange (*Too fast*), scroll back up a little: it picks up again from where it matched.
+- Fixed headers and footers (a site's menu bar, a chat's input box) are detected and appear only once.
+- Scrolling back up is fine: nothing is added twice.
+- The image stops growing at about 60,000 px tall (less for very wide areas, to keep memory in check).
+- Annotations aren't carried over to the long image yet.
+
+On **Wayland** the frames come from the system's screen sharing (the ScreenCast portal). The first time, GNOME and KDE ask which screen to share: pick the one with your selection. The choice is remembered, so later captures start straight away. While capturing, the desktop shows its usual "screen is being shared" indicator. Without PipeWire, Flash Print falls back to taking screenshots one after another, which works but needs slower scrolling.
+
+## Customizing the toolbar
+
+The toolbar starts small: Move, Arrow, Line, Pen, Text, Undo/Redo, Scrolling capture, Settings, Cancel, Save and Copy. Add or hide any button in **Settings → Toolbar**, or right-click the toolbar and choose **Customize toolbar…**. A preview shows the result as you go: **drag its buttons to change their order**. **Restore default** brings back the original buttons and order in one click; **Show all** adds everything.
+
+Hidden tools keep their keyboard shortcuts. Copy or Save always stays, so there's always a way to get the image out.
 
 ## Copying and saving
 
