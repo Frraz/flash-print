@@ -11,55 +11,41 @@
 #include <QTimer>
 #include <QTranslator>
 
+#include <functional>
+
+#include "app/CaptureImages.h"
+#include "app/ScrollCapture.h"
+#include "app/Showcase.h"
 #include "editor/EditorItem.h"
 
 namespace {
 
-// A fake desktop, so the demo doesn't need a real screenshot.
-QImage fakeDesktop(const QSize &size, bool light)
+struct Output
 {
-    QImage img(size, QImage::Format_RGB32);
-    QPainter p(&img);
-    p.setRenderHint(QPainter::Antialiasing);
-    QLinearGradient bg(0, 0, size.width(), size.height());
-    if (light) {
-        bg.setColorAt(0, QColor(0xE9, 0xEC, 0xF2));
-        bg.setColorAt(1, QColor(0xD8, 0xDE, 0xE8));
-    } else {
-        bg.setColorAt(0, QColor(0x10, 0x12, 0x18));
-        bg.setColorAt(1, QColor(0x1A, 0x16, 0x22));
-    }
-    p.fillRect(img.rect(), bg);
+    QString path;
+    bool frame = false;   // product-shot framing (gradient, rounded corners, shadow)
+    bool light = false;
+    int width = 0;        // final width in pixels (0: as rendered)
+    std::function<QImage()> background; // drawn under a translucent window
+};
 
-    const qreal w = size.width(), h = size.height();
-    auto window = [&](QRectF r, QColor body, QColor lines) {
-        p.setPen(Qt::NoPen);
-        p.setBrush(QColor(0, 0, 0, 70));
-        p.drawRoundedRect(r.translated(0, h * 0.01), 14, 14);
-        p.setBrush(body);
-        p.drawRoundedRect(r, 14, 14);
-        p.setBrush(lines);
-        for (int i = 0; i < 6; ++i)
-            p.drawRoundedRect(QRectF(r.left() + r.width() * 0.06, r.top() + h * (0.09 + i * 0.05),
-                                     r.width() * (i % 2 ? 0.55 : 0.8), h * 0.022),
-                              6, 6);
-    };
-    if (light) {
-        window(QRectF(w * 0.1, h * 0.1, w * 0.5, h * 0.62), QColor(0xFF, 0xFF, 0xFF), QColor(0, 0, 0, 22));
-        window(QRectF(w * 0.42, h * 0.3, w * 0.48, h * 0.58), QColor(0xF7, 0xF8, 0xFA), QColor(0, 0, 0, 30));
-    } else {
-        window(QRectF(w * 0.1, h * 0.1, w * 0.5, h * 0.62), QColor(0x1E, 0x20, 0x26), QColor(255, 255, 255, 22));
-        window(QRectF(w * 0.42, h * 0.3, w * 0.48, h * 0.58), QColor(0x24, 0x26, 0x2D), QColor(255, 255, 255, 28));
-    }
-    return img;
-}
-
-void saveAfter(QQuickWindow *window, const QString &out, int delay)
+void saveAfter(QQuickWindow *window, const Output &out, int delay)
 {
     QTimer::singleShot(delay, window, [window, out] {
-        const QImage shot = window->grabWindow();
-        const bool ok = shot.save(out);
-        qInfo("demo render %s: %s", ok ? "saved" : "FAILED", qPrintable(out));
+        QImage shot = window->grabWindow();
+        if (out.background) {
+            QImage composed = out.background().convertToFormat(QImage::Format_ARGB32_Premultiplied);
+            QPainter p(&composed);
+            p.drawImage(composed.rect(), shot);
+            p.end();
+            shot = composed;
+        }
+        if (out.frame)
+            shot = showcase::frame(shot, out.light, out.width > 0 ? out.width : shot.width());
+        else if (out.width > 0 && out.width != shot.width())
+            shot = shot.scaledToWidth(out.width, Qt::SmoothTransformation);
+        const bool ok = shot.convertToFormat(QImage::Format_RGB32).save(out.path);
+        qInfo("demo render %s: %s (%dx%d)", ok ? "saved" : "FAILED", qPrintable(out.path), shot.width(), shot.height());
         QGuiApplication::exit(ok ? 0 : 1);
     });
 }
@@ -74,6 +60,14 @@ int runDemoRender(const QStringList &args)
     if (in.startsWith(QLatin1String("--")))
         in.clear();
     const bool light = args.contains(QStringLiteral("--light"));
+    Output output;
+    output.path = out;
+    output.light = light;
+    output.frame = args.contains(QStringLiteral("--frame"));
+    if (const int wi = args.indexOf(QStringLiteral("--width")); wi >= 0)
+        output.width = args.value(wi + 1).toInt();
+    const QString lang = args.contains(QStringLiteral("--lang")) ? args.value(args.indexOf(QStringLiteral("--lang")) + 1)
+                                                                  : QStringLiteral("en");
     if (const int li = args.indexOf(QStringLiteral("--lang")); li >= 0) {
         auto *translator = new QTranslator(qApp);
         if (translator->load(QStringLiteral(":/i18n/flashprint_%1.qm").arg(args.value(li + 1))))
@@ -90,14 +84,23 @@ int runDemoRender(const QStringList &args)
             qWarning("%s", qPrintable(component.errorString()));
             return 1;
         }
-        if (!prompt)
-            window->setProperty("page", args.value(args.indexOf(QStringLiteral("--settings")) + 1).toInt());
+        if (!prompt) {
+            // A page index or key ("toolbar")
+            const QString page = args.value(args.indexOf(QStringLiteral("--settings")) + 1);
+            bool numeric = false;
+            const int index = page.toInt(&numeric);
+            QMetaObject::invokeMethod(window, "showPage", Q_ARG(QVariant, numeric ? QVariant(index) : QVariant(page)));
+        }
         window->show();
-        saveAfter(window, out, 1000);
+        saveAfter(window, output, 1000);
         return QGuiApplication::exec();
     }
 
     auto *view = new QQuickView;
+    view->engine()->addImageProvider(QStringLiteral("capture"), new ToastImageProvider);
+    QSurfaceFormat format = view->format();
+    format.setAlphaBufferSize(8);
+    view->setFormat(format);
     view->setResizeMode(QQuickView::SizeRootObjectToView);
     view->loadFromModule(QStringLiteral("FlashPrint"), QStringLiteral("Overlay"));
     if (!view->rootObject())
@@ -108,18 +111,59 @@ int runDemoRender(const QStringList &args)
     auto *editor = view->rootObject()->findChild<EditorItem *>(QStringLiteral("editor"));
     if (!editor)
         return 1;
-    const QSize physical = (QSizeF(view->size()) * view->devicePixelRatio()).toSize();
-    QImage bg = in.isEmpty() ? fakeDesktop(physical, light)
-                             : QImage(in).scaled(physical, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    const qreal dpr = view->devicePixelRatio();
+    const QSize physical = (QSizeF(view->size()) * dpr).toSize();
     editor->setSize(QSizeF(view->size()));
-    editor->setScreenImage(bg);
-    editor->loadDemo();
+
+    if (const int si = args.indexOf(QStringLiteral("--scroll")); si >= 0) {
+        // Scrolling capture over a long article: "capture" (live panel) or "result".
+        const bool showResult = args.value(si + 1) == QLatin1String("result");
+        QRectF content;
+        const QImage probe = showcase::browserDesktop(view->size(), dpr, light, QImage(), 0, &content);
+        Q_UNUSED(probe)
+        const QRect phys = QRectF(content.topLeft() * dpr, content.size() * dpr).toRect();
+        const QImage page = showcase::article(phys.width(), dpr, light);
+        const int last = qMin(page.height() - phys.height(), qRound(phys.height() * 1.7));
+        ScrollCapture *scroll = ScrollCapture::instance();
+        view->setColor(Qt::transparent);
+        view->rootObject()->setProperty("scrollRegion", content);
+        scroll->begin();
+        // The page as it is on screen when the picture is taken.
+        output.background = [view, dpr, light, page, last] {
+            return showcase::browserDesktop(view->size(), dpr, light, page, last, nullptr);
+        };
+        // Feed frames through the event loop, as a real source would.
+        auto *timer = new QTimer(view);
+        auto *offset = new int(0);
+        QObject::connect(timer, &QTimer::timeout, view, [=] {
+            if (*offset > last) {
+                timer->stop();
+                if (showResult)
+                    QTimer::singleShot(250, view, [scroll] { scroll->finish(); });
+                return;
+            }
+            scroll->addFrame(page.copy(0, *offset, phys.width(), phys.height()));
+            *offset = *offset == last ? last + 1 : qMin(last, *offset + qRound(110 * dpr));
+        });
+        timer->start(70);
+        saveAfter(view, output, 2600);
+        return QGuiApplication::exec();
+    }
+
+    if (in.isEmpty()) {
+        const showcase::Scene scene = showcase::dashboard(view->size(), dpr, light, lang);
+        editor->setScreenImage(scene.image);
+        editor->setDemoContent(scene.selection, scene.annotations, EditorItem::ArrowTool, scene.selected);
+    } else {
+        editor->setScreenImage(QImage(in).scaled(physical, Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
+        editor->loadDemo();
+    }
     if (args.contains(QStringLiteral("--options"))) {
         QTimer::singleShot(300, view, [view] {
             if (QObject *bar = view->rootObject()->findChild<QObject *>(QStringLiteral("toolbar")))
                 QMetaObject::invokeMethod(bar, "openOptionsForDemo");
         });
     }
-    saveAfter(view, out, 1200);
+    saveAfter(view, output, 1200);
     return QGuiApplication::exec();
 }
