@@ -16,16 +16,16 @@ if [[ "${SKIP_DEPS:-0}" != "1" ]]; then
     bold "1/3  Installing build dependencies (asks for your password)"
     if command -v apt-get >/dev/null; then
         sudo apt-get update -qq
-        sudo apt-get install -y build-essential cmake ninja-build libxcb1-dev \
+        sudo apt-get install -y build-essential cmake ninja-build libxcb1-dev libpipewire-0.3-dev \
             qt6-base-dev qt6-declarative-dev qt6-tools-dev qt6-l10n-tools qt6-wayland \
             qml6-module-qtquick qml6-module-qtquick-shapes qml6-module-qtquick-effects \
             qml6-module-qtquick-controls qml6-module-qtquick-templates qml6-module-qtquick-layouts \
             qml6-module-qtquick-dialogs qml6-module-qtquick-window qml6-module-qtqml-workerscript
     elif command -v dnf >/dev/null; then
-        sudo dnf install -y gcc-c++ cmake ninja-build libxcb-devel \
+        sudo dnf install -y gcc-c++ cmake ninja-build libxcb-devel pipewire-devel \
             qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qttools-devel qt6-linguist qt6-qtwayland
     elif command -v pacman >/dev/null; then
-        sudo pacman -S --needed --noconfirm base-devel cmake ninja libxcb \
+        sudo pacman -S --needed --noconfirm base-devel cmake ninja libxcb libpipewire \
             qt6-base qt6-declarative qt6-tools qt6-wayland
     else
         info "Unknown package manager. Install CMake, Ninja and Qt 6.9+ (Base, Declarative, Tools, Wayland) yourself,"

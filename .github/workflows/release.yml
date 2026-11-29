@@ -1,8 +1,10 @@
 name: Release
 
-# Builds the installers for every platform and attaches them to a *draft*
-# GitHub release. Review the draft and click "Publish release".
-#   git tag v0.3.0 && git push origin v0.3.0
+# Builds the installers for every platform and publishes them as the latest
+# GitHub release, so the README's download buttons point to them at once.
+# Release notes come from the matching CHANGELOG.md section.
+#   git tag v0.4.0 && git push origin v0.4.0
+# A manual run (Actions → Release → Run workflow) only creates a draft, to test packaging.
 on:
   push:
     tags: ['v*']
@@ -22,7 +24,7 @@ jobs:
       - name: System packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build libxcb-cursor0 libxkbcommon-x11-0 libfuse2 libgl1-mesa-dev libxcb1-dev
+          sudo apt-get install -y ninja-build libxcb-cursor0 libxkbcommon-x11-0 libfuse2 libgl1-mesa-dev libxcb1-dev libpipewire-0.3-dev
       - uses: jurplel/install-qt-action@v4
         with:
           version: ${{ env.QT_VERSION }}
@@ -50,7 +52,7 @@ jobs:
           DEBIAN_FRONTEND: noninteractive
         run: |
           apt-get update
-          apt-get install -y build-essential cmake ninja-build dpkg-dev file libxcb1-dev \
+          apt-get install -y build-essential cmake ninja-build dpkg-dev file libxcb1-dev libpipewire-0.3-dev \
             qt6-base-dev qt6-declarative-dev qt6-tools-dev qt6-l10n-tools qt6-wayland
       - name: Build and package
         run: |
@@ -138,8 +140,35 @@ jobs:
           merge-multiple: true
       - name: Checksums
         run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Release notes from the changelog
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}"
+          {
+            echo "## Download"
+            echo
+            echo "| Platform | File |"
+            echo "| --- | --- |"
+            echo "| Windows 10 / 11 | [FlashPrint-Windows-x64-Setup.exe](${base}/FlashPrint-Windows-x64-Setup.exe) |"
+            echo "| macOS 12+ (Apple Silicon and Intel) | [FlashPrint-macOS.dmg](${base}/FlashPrint-macOS.dmg) |"
+            echo "| Linux, any distribution | [FlashPrint-x86_64.AppImage](${base}/FlashPrint-x86_64.AppImage) |"
+            echo "| Ubuntu 25.10+ / Debian 13+ | [FlashPrint-amd64.deb](${base}/FlashPrint-amd64.deb) |"
+            echo
+            echo "First launch on Windows or macOS: see the [installation guide](https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/installation.md)."
+            echo
+            # The "## [x.y.z]" section of CHANGELOG.md, without its heading.
+            awk -v v="$version" '
+              $0 ~ "^## \\[" v "\\]" { found = 1; next }
+              found && /^## \[/ { exit }
+              found { print }
+            ' CHANGELOG.md
+          } > notes.md
+          cat notes.md
       - uses: softprops/action-gh-release@v2
         with:
-          draft: true
-          generate_release_notes: true
+          name: Flash Print ${{ github.ref_name }}
+          body_path: notes.md
+          # Tags publish right away; manual runs stay drafts.
+          draft: ${{ github.event_name == 'workflow_dispatch' }}
+          make_latest: ${{ github.event_name != 'workflow_dispatch' }}
           files: dist/*
