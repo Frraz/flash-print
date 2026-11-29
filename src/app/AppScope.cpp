@@ -1,6 +1,7 @@
 #include "app/AppScope.h"
 
-#if defined(Q_OS_LINUX) || defined(__linux__)
+#if defined(__linux__) && defined(FP_HAVE_DBUS)
+#define FP_APP_SCOPE 1
 #include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -13,9 +14,8 @@
 #include <unistd.h>
 #endif
 
+#ifdef FP_APP_SCOPE
 namespace fp {
-
-#if (defined(Q_OS_LINUX) || defined(__linux__)) && defined(FP_HAVE_DBUS)
 namespace {
 
 const QString kAppId = QStringLiteral("io.github.flashprint.FlashPrint");
@@ -116,6 +116,7 @@ void ensureOwnAppScope()
 
 } // namespace fp
 #else
+// Other platforms identify apps differently: nothing to do.
 namespace fp {
 void ensureOwnAppScope() {}
 } // namespace fp
