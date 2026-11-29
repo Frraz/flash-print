@@ -12,6 +12,7 @@
 #endif
 
 #ifdef FP_HAVE_DBUS
+#include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusObjectPath>
@@ -39,6 +40,28 @@ bool ScreenCapture::usePortal()
            || !qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY");
 #else
     return false;
+#endif
+}
+
+bool ScreenCapture::hasPermission()
+{
+#ifdef FP_HAVE_DBUS
+    if (!usePortal())
+        return true;
+    QDBusMessage msg = QDBusMessage::createMethodCall(
+        QStringLiteral("org.freedesktop.impl.portal.PermissionStore"),
+        QStringLiteral("/org/freedesktop/impl/portal/PermissionStore"),
+        QStringLiteral("org.freedesktop.impl.portal.PermissionStore"), QStringLiteral("Lookup"));
+    msg << QStringLiteral("screenshot") << QStringLiteral("screenshot");
+    const QDBusMessage reply = QDBusConnection::sessionBus().call(msg, QDBus::Block, 1500);
+    if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty())
+        return false; // no table yet: nothing has been allowed
+    QMap<QString, QStringList> table;
+    reply.arguments().constFirst().value<QDBusArgument>() >> table;
+    const QString appId = QGuiApplication::desktopFileName();
+    return table.value(appId).contains(QStringLiteral("yes"));
+#else
+    return true;
 #endif
 }
 
@@ -162,9 +185,13 @@ void ScreenCapture::disconnectRequest()
 void ScreenCapture::onPortalResponse(uint response, const QVariantMap &results)
 {
     disconnectRequest();
+    if (response == 2) {
+        m_inProgress = false;
+        emit permissionDenied();
+        return;
+    }
     if (response != 0) {
-        finish({}, response == 1 ? tr("Capture cancelled.") : tr("Screen capture permission was denied."),
-               response == 1);
+        finish({}, tr("Capture cancelled."), true);
         return;
     }
     const QString file = QUrl(results.value(QStringLiteral("uri")).toString()).toLocalFile();

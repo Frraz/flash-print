@@ -176,5 +176,14 @@
   "Installed with the Windows setup: its uninstaller will run.": "Windows のセットアップでインストールされています。アンインストーラーが実行されます。",
   "The app will be moved to the Trash.": "アプリはゴミ箱に移動されます。",
   "Remove the \"flashprint\" package with your package manager.": "パッケージマネージャーで「flashprint」パッケージを削除してください。",
-  "The program files could not be removed. Delete them manually: %1": "プログラムファイルを削除できませんでした。手動で削除してください: %1"
+  "The program files could not be removed. Delete them manually: %1": "プログラムファイルを削除できませんでした。手動で削除してください: %1",
+  "Flash Print can now capture the screen.": "Flash Print で画面をキャプチャできるようになりました。",
+  "Allow screen capture": "画面キャプチャを許可",
+  "Screen capture is still not allowed": "画面キャプチャはまだ許可されていません",
+  "Allow Flash Print to capture the screen": "Flash Print に画面のキャプチャを許可する",
+  "Choose <b>Allow</b> in the system window that just opened.": "開いたシステムのウィンドウで<b>許可</b>を選んでください。",
+  "The system didn't grant permission. Click <b>Try again</b> and choose <b>Allow</b> when the system asks. You can change it later in your system's Privacy settings.": "システムが許可しませんでした。<b>もう一度</b>をクリックし、システムに尋ねられたら<b>許可</b>を選んでください。あとからシステムのプライバシー設定で変更できます。",
+  "Your system asks once whether Flash Print may take screenshots. Click <b>Allow</b>, then confirm in the system window. You won't be asked again.": "Flash Print がスクリーンショットを撮ってよいか、システムが一度だけ確認します。<b>許可</b>をクリックし、システムのウィンドウで確定してください。以後は確認されません。",
+  "Try again": "もう一度",
+  "Allow": "許可"
 }

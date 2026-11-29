@@ -176,5 +176,14 @@
   "Installed with the Windows setup: its uninstaller will run.": "Installé avec l’installateur Windows : son désinstalleur sera lancé.",
   "The app will be moved to the Trash.": "L’app sera placée dans la Corbeille.",
   "Remove the \"flashprint\" package with your package manager.": "Supprimez le paquet « flashprint » avec votre gestionnaire de paquets.",
-  "The program files could not be removed. Delete them manually: %1": "Impossible de supprimer les fichiers du programme. Supprimez-les manuellement : %1"
+  "The program files could not be removed. Delete them manually: %1": "Impossible de supprimer les fichiers du programme. Supprimez-les manuellement : %1",
+  "Flash Print can now capture the screen.": "Flash Print peut désormais capturer l’écran.",
+  "Allow screen capture": "Autoriser la capture d’écran",
+  "Screen capture is still not allowed": "La capture d’écran n’est toujours pas autorisée",
+  "Allow Flash Print to capture the screen": "Autoriser Flash Print à capturer l’écran",
+  "Choose <b>Allow</b> in the system window that just opened.": "Choisissez <b>Autoriser</b> dans la fenêtre du système qui vient de s’ouvrir.",
+  "The system didn't grant permission. Click <b>Try again</b> and choose <b>Allow</b> when the system asks. You can change it later in your system's Privacy settings.": "Le système n’a pas accordé l’autorisation. Cliquez sur <b>Réessayer</b> et choisissez <b>Autoriser</b> quand le système le demande. Vous pourrez le modifier plus tard dans les paramètres de confidentialité du système.",
+  "Your system asks once whether Flash Print may take screenshots. Click <b>Allow</b>, then confirm in the system window. You won't be asked again.": "Le système demande une seule fois si Flash Print peut faire des captures. Cliquez sur <b>Autoriser</b>, puis confirmez dans la fenêtre du système. La question ne sera plus posée.",
+  "Try again": "Réessayer",
+  "Allow": "Autoriser"
 }

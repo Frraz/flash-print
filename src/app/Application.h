@@ -36,6 +36,12 @@ public:
     void capture(CaptureMode mode = CaptureMode::Area, const QString &activationToken = {});
     void welcome();
     void openSettings();
+    // Shows the one-time screen capture permission window (GNOME/Wayland).
+    void requestPermission(bool resumeCapture);
+
+private slots:
+    void onPermissionAllowRequested();
+    void onPermissionDismissed();
 
 private:
     void handleMessage(const QString &message);
@@ -55,6 +61,8 @@ private:
     bool writeImage(const QImage &image, const QString &path) const;
     void applyShortcuts();
     void notify(const QString &message);
+    void onPermissionDenied();
+    void closePermissionPrompt();
 
     QQmlEngine *m_engine = nullptr;
     QVector<QQuickView *> m_views;
@@ -66,6 +74,9 @@ private:
     QTimer *m_toastTimer = nullptr;
     QImage m_pendingClipboard;
     QPointer<QQuickWindow> m_settingsWindow;
+    QPointer<QQuickWindow> m_permissionWindow;
+    bool m_permissionTest = false;   // the current grab only checks the permission
+    bool m_resumeAfterPermission = false;
 
     ScreenCapture *m_capture = nullptr;
     SingleInstance *m_instance = nullptr;

@@ -176,5 +176,14 @@
   "Installed with the Windows setup: its uninstaller will run.": "Windows 설치 프로그램으로 설치되었습니다. 제거 프로그램이 실행됩니다.",
   "The app will be moved to the Trash.": "앱이 휴지통으로 이동됩니다.",
   "Remove the \"flashprint\" package with your package manager.": "패키지 관리자로 \"flashprint\" 패키지를 제거하세요.",
-  "The program files could not be removed. Delete them manually: %1": "프로그램 파일을 제거할 수 없습니다. 직접 삭제하세요: %1"
+  "The program files could not be removed. Delete them manually: %1": "프로그램 파일을 제거할 수 없습니다. 직접 삭제하세요: %1",
+  "Flash Print can now capture the screen.": "이제 Flash Print가 화면을 캡처할 수 있습니다.",
+  "Allow screen capture": "화면 캡처 허용",
+  "Screen capture is still not allowed": "아직 화면 캡처가 허용되지 않았습니다",
+  "Allow Flash Print to capture the screen": "Flash Print의 화면 캡처 허용",
+  "Choose <b>Allow</b> in the system window that just opened.": "방금 열린 시스템 창에서 <b>허용</b>을 선택하세요.",
+  "The system didn't grant permission. Click <b>Try again</b> and choose <b>Allow</b> when the system asks. You can change it later in your system's Privacy settings.": "시스템이 권한을 주지 않았습니다. <b>다시 시도</b>를 클릭하고 시스템이 물으면 <b>허용</b>을 선택하세요. 나중에 시스템의 개인정보 보호 설정에서 바꿀 수 있습니다.",
+  "Your system asks once whether Flash Print may take screenshots. Click <b>Allow</b>, then confirm in the system window. You won't be asked again.": "Flash Print가 스크린샷을 찍어도 되는지 시스템이 한 번만 묻습니다. <b>허용</b>을 클릭한 다음 시스템 창에서 확인하세요. 다시 묻지 않습니다.",
+  "Try again": "다시 시도",
+  "Allow": "허용"
 }

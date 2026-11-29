@@ -80,16 +80,18 @@ int runDemoRender(const QStringList &args)
             QCoreApplication::installTranslator(translator);
     }
 
-    if (args.contains(QStringLiteral("--settings"))) {
+    if (args.contains(QStringLiteral("--settings")) || args.contains(QStringLiteral("--prompt"))) {
         auto *engine = new QQmlEngine;
-        QQmlComponent component(engine, QStringLiteral("FlashPrint"), QStringLiteral("SettingsWindow"));
+        const bool prompt = args.contains(QStringLiteral("--prompt"));
+        QQmlComponent component(engine, QStringLiteral("FlashPrint"),
+                                prompt ? QStringLiteral("PermissionPrompt") : QStringLiteral("SettingsWindow"));
         auto *window = qobject_cast<QQuickWindow *>(component.create());
         if (!window) {
             qWarning("%s", qPrintable(component.errorString()));
             return 1;
         }
-        const int page = args.value(args.indexOf(QStringLiteral("--settings")) + 1).toInt();
-        window->setProperty("page", page);
+        if (!prompt)
+            window->setProperty("page", args.value(args.indexOf(QStringLiteral("--settings")) + 1).toInt());
         window->show();
         saveAfter(window, out, 1000);
         return QGuiApplication::exec();

@@ -92,6 +92,7 @@ qt_add_qml_module(flashprint
         qml/SettingsSection.qml
         qml/SettingsRow.qml
         qml/ShortcutRecorder.qml
+        qml/PermissionPrompt.qml
     SOURCES
         src/editor/EditorItem.h src/editor/EditorItem.cpp
         src/app/Settings.h src/app/Settings.cpp

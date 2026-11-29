@@ -48,7 +48,7 @@
         <translation>使用 &lt;b&gt;Print Screen&lt;/b&gt; 选择区域，&lt;b&gt;Shift+Print Screen&lt;/b&gt; 复制全屏，&lt;b&gt;Alt+Print Screen&lt;/b&gt; 截取窗口？</translation>
     </message>
     <message>
-        <source>This replaces GNOME&apos;s built-in screenshot keys.</source>
+        <source>This replaces GNOME's built-in screenshot keys.</source>
         <translation>这将替换 GNOME 自带的截图按键。</translation>
     </message>
     <message>
@@ -76,12 +76,20 @@
         <translation>无法更新快捷键：%1</translation>
     </message>
     <message>
+        <source>Flash Print can now capture the screen.</source>
+        <translation>Flash Print 现在可以截取屏幕了。</translation>
+    </message>
+    <message>
         <source>Could not open the capture window.</source>
         <translation>无法打开截图窗口。</translation>
     </message>
     <message>
         <source>Could not capture the screen: %1</source>
         <translation>无法截取屏幕：%1</translation>
+    </message>
+    <message>
+        <source>Screen capture permission was denied.</source>
+        <translation>截屏权限被拒绝。</translation>
     </message>
     <message>
         <source>Could not save the screenshot to %1</source>
@@ -161,6 +169,45 @@
     </message>
 </context>
 <context>
+    <name>PermissionPrompt</name>
+    <message>
+        <source>Allow screen capture</source>
+        <translation>允许截屏</translation>
+    </message>
+    <message>
+        <source>Screen capture is still not allowed</source>
+        <translation>截屏仍未获得允许</translation>
+    </message>
+    <message>
+        <source>Allow Flash Print to capture the screen</source>
+        <translation>允许 Flash Print 截取屏幕</translation>
+    </message>
+    <message>
+        <source>Choose &lt;b&gt;Allow&lt;/b&gt; in the system window that just opened.</source>
+        <translation>请在刚打开的系统窗口中选择&lt;b&gt;允许&lt;/b&gt;。</translation>
+    </message>
+    <message>
+        <source>The system didn't grant permission. Click &lt;b&gt;Try again&lt;/b&gt; and choose &lt;b&gt;Allow&lt;/b&gt; when the system asks. You can change it later in your system's Privacy settings.</source>
+        <translation>系统未授予权限。请点击&lt;b&gt;重试&lt;/b&gt;，并在系统询问时选择&lt;b&gt;允许&lt;/b&gt;。之后可以在系统的隐私设置中更改。</translation>
+    </message>
+    <message>
+        <source>Your system asks once whether Flash Print may take screenshots. Click &lt;b&gt;Allow&lt;/b&gt;, then confirm in the system window. You won't be asked again.</source>
+        <translation>系统只会询问一次是否允许 Flash Print 截图。请点击&lt;b&gt;允许&lt;/b&gt;，然后在系统窗口中确认。之后不会再询问。</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>以后再说</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>重试</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>允许</translation>
+    </message>
+</context>
+<context>
     <name>ScreenCapture</name>
     <message>
         <source>Allow Flash Print under System Settings → Privacy &amp; Security → Screen Recording, then try again.</source>
@@ -177,10 +224,6 @@
     <message>
         <source>Capture cancelled.</source>
         <translation>截图已取消。</translation>
-    </message>
-    <message>
-        <source>Screen capture permission was denied.</source>
-        <translation>截屏权限被拒绝。</translation>
     </message>
     <message>
         <source>Could not read the screenshot returned by the system.</source>
@@ -234,7 +277,7 @@
         <translation>外观</translation>
     </message>
     <message>
-        <source>Automatic picks light or dark from what&apos;s behind the toolbar.</source>
+        <source>Automatic picks light or dark from what's behind the toolbar.</source>
         <translation>自动模式会根据工具栏后方的内容选择浅色或深色。</translation>
     </message>
     <message>
@@ -298,7 +341,7 @@
         <translation>在你的桌面环境中设置</translation>
     </message>
     <message>
-        <source>Your desktop doesn&apos;t let apps register keys directly. Add a custom shortcut in your system settings with one of these commands:</source>
+        <source>Your desktop doesn't let apps register keys directly. Add a custom shortcut in your system settings with one of these commands:</source>
         <translation>你的桌面环境不允许应用直接注册按键。请在系统设置中使用以下命令之一添加自定义快捷键：</translation>
     </message>
     <message>
@@ -786,7 +829,7 @@
         <translation>应用将被移到废纸篓。</translation>
     </message>
     <message>
-        <source>Remove the &quot;flashprint&quot; package with your package manager.</source>
+        <source>Remove the "flashprint" package with your package manager.</source>
         <translation>请使用软件包管理器移除“flashprint”软件包。</translation>
     </message>
     <message>

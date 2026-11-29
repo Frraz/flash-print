@@ -48,7 +48,7 @@
         <translation>Использовать &lt;b&gt;Print Screen&lt;/b&gt; для выбора области, &lt;b&gt;Shift+Print Screen&lt;/b&gt; для копирования всего экрана и &lt;b&gt;Alt+Print Screen&lt;/b&gt; для окна?</translation>
     </message>
     <message>
-        <source>This replaces GNOME&apos;s built-in screenshot keys.</source>
+        <source>This replaces GNOME's built-in screenshot keys.</source>
         <translation>Это заменит встроенные клавиши снимков экрана GNOME.</translation>
     </message>
     <message>
@@ -76,12 +76,20 @@
         <translation>Не удалось обновить сочетания клавиш: %1</translation>
     </message>
     <message>
+        <source>Flash Print can now capture the screen.</source>
+        <translation>Теперь Flash Print может делать снимки экрана.</translation>
+    </message>
+    <message>
         <source>Could not open the capture window.</source>
         <translation>Не удалось открыть окно захвата.</translation>
     </message>
     <message>
         <source>Could not capture the screen: %1</source>
         <translation>Не удалось сделать снимок экрана: %1</translation>
+    </message>
+    <message>
+        <source>Screen capture permission was denied.</source>
+        <translation>Доступ к захвату экрана запрещён.</translation>
     </message>
     <message>
         <source>Could not save the screenshot to %1</source>
@@ -161,6 +169,45 @@
     </message>
 </context>
 <context>
+    <name>PermissionPrompt</name>
+    <message>
+        <source>Allow screen capture</source>
+        <translation>Разрешить захват экрана</translation>
+    </message>
+    <message>
+        <source>Screen capture is still not allowed</source>
+        <translation>Захват экрана всё ещё не разрешён</translation>
+    </message>
+    <message>
+        <source>Allow Flash Print to capture the screen</source>
+        <translation>Разрешить Flash Print делать снимки экрана</translation>
+    </message>
+    <message>
+        <source>Choose &lt;b&gt;Allow&lt;/b&gt; in the system window that just opened.</source>
+        <translation>Выберите &lt;b&gt;Разрешить&lt;/b&gt; в только что открывшемся системном окне.</translation>
+    </message>
+    <message>
+        <source>The system didn't grant permission. Click &lt;b&gt;Try again&lt;/b&gt; and choose &lt;b&gt;Allow&lt;/b&gt; when the system asks. You can change it later in your system's Privacy settings.</source>
+        <translation>Система не выдала разрешение. Нажмите &lt;b&gt;Повторить&lt;/b&gt; и выберите &lt;b&gt;Разрешить&lt;/b&gt;, когда система спросит. Это можно изменить позже в настройках конфиденциальности системы.</translation>
+    </message>
+    <message>
+        <source>Your system asks once whether Flash Print may take screenshots. Click &lt;b&gt;Allow&lt;/b&gt;, then confirm in the system window. You won't be asked again.</source>
+        <translation>Система один раз спрашивает, может ли Flash Print делать снимки экрана. Нажмите &lt;b&gt;Разрешить&lt;/b&gt; и подтвердите в системном окне. Больше вопрос не появится.</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Не сейчас</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Повторить</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>Разрешить</translation>
+    </message>
+</context>
+<context>
     <name>ScreenCapture</name>
     <message>
         <source>Allow Flash Print under System Settings → Privacy &amp; Security → Screen Recording, then try again.</source>
@@ -177,10 +224,6 @@
     <message>
         <source>Capture cancelled.</source>
         <translation>Снимок отменён.</translation>
-    </message>
-    <message>
-        <source>Screen capture permission was denied.</source>
-        <translation>Доступ к захвату экрана запрещён.</translation>
     </message>
     <message>
         <source>Could not read the screenshot returned by the system.</source>
@@ -234,7 +277,7 @@
         <translation>Оформление</translation>
     </message>
     <message>
-        <source>Automatic picks light or dark from what&apos;s behind the toolbar.</source>
+        <source>Automatic picks light or dark from what's behind the toolbar.</source>
         <translation>В автоматическом режиме панель становится светлой или тёмной в зависимости от фона.</translation>
     </message>
     <message>
@@ -298,7 +341,7 @@
         <translation>Настройте их в своём окружении</translation>
     </message>
     <message>
-        <source>Your desktop doesn&apos;t let apps register keys directly. Add a custom shortcut in your system settings with one of these commands:</source>
+        <source>Your desktop doesn't let apps register keys directly. Add a custom shortcut in your system settings with one of these commands:</source>
         <translation>Ваше окружение не позволяет приложениям регистрировать клавиши напрямую. Добавьте своё сочетание в системных настройках с одной из этих команд:</translation>
     </message>
     <message>
@@ -786,7 +829,7 @@
         <translation>Приложение будет перемещено в Корзину.</translation>
     </message>
     <message>
-        <source>Remove the &quot;flashprint&quot; package with your package manager.</source>
+        <source>Remove the "flashprint" package with your package manager.</source>
         <translation>Удалите пакет «flashprint» через менеджер пакетов.</translation>
     </message>
     <message>

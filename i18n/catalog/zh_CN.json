@@ -176,5 +176,14 @@
   "Installed with the Windows setup: its uninstaller will run.": "通过 Windows 安装程序安装：将运行其卸载程序。",
   "The app will be moved to the Trash.": "应用将被移到废纸篓。",
   "Remove the \"flashprint\" package with your package manager.": "请使用软件包管理器移除“flashprint”软件包。",
-  "The program files could not be removed. Delete them manually: %1": "无法移除程序文件。请手动删除：%1"
+  "The program files could not be removed. Delete them manually: %1": "无法移除程序文件。请手动删除：%1",
+  "Flash Print can now capture the screen.": "Flash Print 现在可以截取屏幕了。",
+  "Allow screen capture": "允许截屏",
+  "Screen capture is still not allowed": "截屏仍未获得允许",
+  "Allow Flash Print to capture the screen": "允许 Flash Print 截取屏幕",
+  "Choose <b>Allow</b> in the system window that just opened.": "请在刚打开的系统窗口中选择<b>允许</b>。",
+  "The system didn't grant permission. Click <b>Try again</b> and choose <b>Allow</b> when the system asks. You can change it later in your system's Privacy settings.": "系统未授予权限。请点击<b>重试</b>，并在系统询问时选择<b>允许</b>。之后可以在系统的隐私设置中更改。",
+  "Your system asks once whether Flash Print may take screenshots. Click <b>Allow</b>, then confirm in the system window. You won't be asked again.": "系统只会询问一次是否允许 Flash Print 截图。请点击<b>允许</b>，然后在系统窗口中确认。之后不会再询问。",
+  "Try again": "重试",
+  "Allow": "允许"
 }

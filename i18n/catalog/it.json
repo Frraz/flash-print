@@ -176,5 +176,14 @@
   "Installed with the Windows setup: its uninstaller will run.": "Installato con il setup di Windows: verrà avviato il suo programma di disinstallazione.",
   "The app will be moved to the Trash.": "L’app verrà spostata nel Cestino.",
   "Remove the \"flashprint\" package with your package manager.": "Rimuovi il pacchetto \"flashprint\" con il tuo gestore di pacchetti.",
-  "The program files could not be removed. Delete them manually: %1": "Impossibile rimuovere i file del programma. Eliminali manualmente: %1"
+  "The program files could not be removed. Delete them manually: %1": "Impossibile rimuovere i file del programma. Eliminali manualmente: %1",
+  "Flash Print can now capture the screen.": "Flash Print ora può catturare lo schermo.",
+  "Allow screen capture": "Consenti la cattura dello schermo",
+  "Screen capture is still not allowed": "La cattura dello schermo non è ancora consentita",
+  "Allow Flash Print to capture the screen": "Consenti a Flash Print di catturare lo schermo",
+  "Choose <b>Allow</b> in the system window that just opened.": "Scegli <b>Consenti</b> nella finestra di sistema appena aperta.",
+  "The system didn't grant permission. Click <b>Try again</b> and choose <b>Allow</b> when the system asks. You can change it later in your system's Privacy settings.": "Il sistema non ha concesso il permesso. Fai clic su <b>Riprova</b> e scegli <b>Consenti</b> quando il sistema lo chiede. Potrai cambiarlo in seguito nelle impostazioni di privacy del sistema.",
+  "Your system asks once whether Flash Print may take screenshots. Click <b>Allow</b>, then confirm in the system window. You won't be asked again.": "Il sistema chiede una sola volta se Flash Print può catturare lo schermo. Fai clic su <b>Consenti</b>, poi conferma nella finestra di sistema. Non te lo chiederà più.",
+  "Try again": "Riprova",
+  "Allow": "Consenti"
 }

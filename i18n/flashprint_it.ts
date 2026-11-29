@@ -48,7 +48,7 @@
         <translation>Usare &lt;b&gt;Stamp&lt;/b&gt; per selezionare un’area, &lt;b&gt;Maiusc+Stamp&lt;/b&gt; per copiare lo schermo intero e &lt;b&gt;Alt+Stamp&lt;/b&gt; per una finestra?</translation>
     </message>
     <message>
-        <source>This replaces GNOME&apos;s built-in screenshot keys.</source>
+        <source>This replaces GNOME's built-in screenshot keys.</source>
         <translation>Questo sostituisce i tasti di cattura integrati di GNOME.</translation>
     </message>
     <message>
@@ -76,12 +76,20 @@
         <translation>Impossibile aggiornare le scorciatoie da tastiera: %1</translation>
     </message>
     <message>
+        <source>Flash Print can now capture the screen.</source>
+        <translation>Flash Print ora può catturare lo schermo.</translation>
+    </message>
+    <message>
         <source>Could not open the capture window.</source>
         <translation>Impossibile aprire la finestra di cattura.</translation>
     </message>
     <message>
         <source>Could not capture the screen: %1</source>
         <translation>Impossibile catturare lo schermo: %1</translation>
+    </message>
+    <message>
+        <source>Screen capture permission was denied.</source>
+        <translation>Il permesso di cattura dello schermo è stato negato.</translation>
     </message>
     <message>
         <source>Could not save the screenshot to %1</source>
@@ -161,6 +169,45 @@
     </message>
 </context>
 <context>
+    <name>PermissionPrompt</name>
+    <message>
+        <source>Allow screen capture</source>
+        <translation>Consenti la cattura dello schermo</translation>
+    </message>
+    <message>
+        <source>Screen capture is still not allowed</source>
+        <translation>La cattura dello schermo non è ancora consentita</translation>
+    </message>
+    <message>
+        <source>Allow Flash Print to capture the screen</source>
+        <translation>Consenti a Flash Print di catturare lo schermo</translation>
+    </message>
+    <message>
+        <source>Choose &lt;b&gt;Allow&lt;/b&gt; in the system window that just opened.</source>
+        <translation>Scegli &lt;b&gt;Consenti&lt;/b&gt; nella finestra di sistema appena aperta.</translation>
+    </message>
+    <message>
+        <source>The system didn't grant permission. Click &lt;b&gt;Try again&lt;/b&gt; and choose &lt;b&gt;Allow&lt;/b&gt; when the system asks. You can change it later in your system's Privacy settings.</source>
+        <translation>Il sistema non ha concesso il permesso. Fai clic su &lt;b&gt;Riprova&lt;/b&gt; e scegli &lt;b&gt;Consenti&lt;/b&gt; quando il sistema lo chiede. Potrai cambiarlo in seguito nelle impostazioni di privacy del sistema.</translation>
+    </message>
+    <message>
+        <source>Your system asks once whether Flash Print may take screenshots. Click &lt;b&gt;Allow&lt;/b&gt;, then confirm in the system window. You won't be asked again.</source>
+        <translation>Il sistema chiede una sola volta se Flash Print può catturare lo schermo. Fai clic su &lt;b&gt;Consenti&lt;/b&gt;, poi conferma nella finestra di sistema. Non te lo chiederà più.</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Non ora</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Riprova</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>Consenti</translation>
+    </message>
+</context>
+<context>
     <name>ScreenCapture</name>
     <message>
         <source>Allow Flash Print under System Settings → Privacy &amp; Security → Screen Recording, then try again.</source>
@@ -177,10 +224,6 @@
     <message>
         <source>Capture cancelled.</source>
         <translation>Cattura annullata.</translation>
-    </message>
-    <message>
-        <source>Screen capture permission was denied.</source>
-        <translation>Il permesso di cattura dello schermo è stato negato.</translation>
     </message>
     <message>
         <source>Could not read the screenshot returned by the system.</source>
@@ -234,7 +277,7 @@
         <translation>Aspetto</translation>
     </message>
     <message>
-        <source>Automatic picks light or dark from what&apos;s behind the toolbar.</source>
+        <source>Automatic picks light or dark from what's behind the toolbar.</source>
         <translation>In automatico la barra diventa chiara o scura in base a ciò che c’è dietro.</translation>
     </message>
     <message>
@@ -298,7 +341,7 @@
         <translation>Configurale nel tuo desktop</translation>
     </message>
     <message>
-        <source>Your desktop doesn&apos;t let apps register keys directly. Add a custom shortcut in your system settings with one of these commands:</source>
+        <source>Your desktop doesn't let apps register keys directly. Add a custom shortcut in your system settings with one of these commands:</source>
         <translation>Il tuo desktop non consente alle app di registrare tasti direttamente. Aggiungi una scorciatoia personalizzata nelle impostazioni di sistema con uno di questi comandi:</translation>
     </message>
     <message>
@@ -786,8 +829,8 @@
         <translation>L’app verrà spostata nel Cestino.</translation>
     </message>
     <message>
-        <source>Remove the &quot;flashprint&quot; package with your package manager.</source>
-        <translation>Rimuovi il pacchetto &quot;flashprint&quot; con il tuo gestore di pacchetti.</translation>
+        <source>Remove the "flashprint" package with your package manager.</source>
+        <translation>Rimuovi il pacchetto "flashprint" con il tuo gestore di pacchetti.</translation>
     </message>
     <message>
         <source>The program files could not be removed. Delete them manually: %1</source>

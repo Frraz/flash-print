@@ -76,11 +76,19 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Flash Print can now capture the screen.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Could not open the capture window.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Could not capture the screen: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screen capture permission was denied.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -160,6 +168,45 @@
     </message>
 </context>
 <context>
+    <name>PermissionPrompt</name>
+    <message>
+        <source>Allow screen capture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screen capture is still not allowed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allow Flash Print to capture the screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose &lt;b&gt;Allow&lt;/b&gt; in the system window that just opened.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The system didn&apos;t grant permission. Click &lt;b&gt;Try again&lt;/b&gt; and choose &lt;b&gt;Allow&lt;/b&gt; when the system asks. You can change it later in your system&apos;s Privacy settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your system asks once whether Flash Print may take screenshots. Click &lt;b&gt;Allow&lt;/b&gt;, then confirm in the system window. You won&apos;t be asked again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ScreenCapture</name>
     <message>
         <source>Allow Flash Print under System Settings → Privacy &amp; Security → Screen Recording, then try again.</source>
@@ -175,10 +222,6 @@
     </message>
     <message>
         <source>Capture cancelled.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Screen capture permission was denied.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

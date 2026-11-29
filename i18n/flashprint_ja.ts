@@ -48,7 +48,7 @@
         <translation>&lt;b&gt;Print Screen&lt;/b&gt; で範囲選択、&lt;b&gt;Shift+Print Screen&lt;/b&gt; で画面全体をコピー、&lt;b&gt;Alt+Print Screen&lt;/b&gt; でウィンドウをキャプチャしますか？</translation>
     </message>
     <message>
-        <source>This replaces GNOME&apos;s built-in screenshot keys.</source>
+        <source>This replaces GNOME's built-in screenshot keys.</source>
         <translation>GNOME 標準のスクリーンショットキーを置き換えます。</translation>
     </message>
     <message>
@@ -76,12 +76,20 @@
         <translation>キーボードショートカットを更新できませんでした: %1</translation>
     </message>
     <message>
+        <source>Flash Print can now capture the screen.</source>
+        <translation>Flash Print で画面をキャプチャできるようになりました。</translation>
+    </message>
+    <message>
         <source>Could not open the capture window.</source>
         <translation>キャプチャウィンドウを開けませんでした。</translation>
     </message>
     <message>
         <source>Could not capture the screen: %1</source>
         <translation>画面をキャプチャできませんでした: %1</translation>
+    </message>
+    <message>
+        <source>Screen capture permission was denied.</source>
+        <translation>画面キャプチャの許可が拒否されました。</translation>
     </message>
     <message>
         <source>Could not save the screenshot to %1</source>
@@ -161,6 +169,45 @@
     </message>
 </context>
 <context>
+    <name>PermissionPrompt</name>
+    <message>
+        <source>Allow screen capture</source>
+        <translation>画面キャプチャを許可</translation>
+    </message>
+    <message>
+        <source>Screen capture is still not allowed</source>
+        <translation>画面キャプチャはまだ許可されていません</translation>
+    </message>
+    <message>
+        <source>Allow Flash Print to capture the screen</source>
+        <translation>Flash Print に画面のキャプチャを許可する</translation>
+    </message>
+    <message>
+        <source>Choose &lt;b&gt;Allow&lt;/b&gt; in the system window that just opened.</source>
+        <translation>開いたシステムのウィンドウで&lt;b&gt;許可&lt;/b&gt;を選んでください。</translation>
+    </message>
+    <message>
+        <source>The system didn't grant permission. Click &lt;b&gt;Try again&lt;/b&gt; and choose &lt;b&gt;Allow&lt;/b&gt; when the system asks. You can change it later in your system's Privacy settings.</source>
+        <translation>システムが許可しませんでした。&lt;b&gt;もう一度&lt;/b&gt;をクリックし、システムに尋ねられたら&lt;b&gt;許可&lt;/b&gt;を選んでください。あとからシステムのプライバシー設定で変更できます。</translation>
+    </message>
+    <message>
+        <source>Your system asks once whether Flash Print may take screenshots. Click &lt;b&gt;Allow&lt;/b&gt;, then confirm in the system window. You won't be asked again.</source>
+        <translation>Flash Print がスクリーンショットを撮ってよいか、システムが一度だけ確認します。&lt;b&gt;許可&lt;/b&gt;をクリックし、システムのウィンドウで確定してください。以後は確認されません。</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>あとで</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>もう一度</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>許可</translation>
+    </message>
+</context>
+<context>
     <name>ScreenCapture</name>
     <message>
         <source>Allow Flash Print under System Settings → Privacy &amp; Security → Screen Recording, then try again.</source>
@@ -177,10 +224,6 @@
     <message>
         <source>Capture cancelled.</source>
         <translation>キャプチャをキャンセルしました。</translation>
-    </message>
-    <message>
-        <source>Screen capture permission was denied.</source>
-        <translation>画面キャプチャの許可が拒否されました。</translation>
     </message>
     <message>
         <source>Could not read the screenshot returned by the system.</source>
@@ -234,7 +277,7 @@
         <translation>外観</translation>
     </message>
     <message>
-        <source>Automatic picks light or dark from what&apos;s behind the toolbar.</source>
+        <source>Automatic picks light or dark from what's behind the toolbar.</source>
         <translation>自動では、ツールバーの背後の内容に合わせてライトかダークを選びます。</translation>
     </message>
     <message>
@@ -298,7 +341,7 @@
         <translation>デスクトップ環境で設定する</translation>
     </message>
     <message>
-        <source>Your desktop doesn&apos;t let apps register keys directly. Add a custom shortcut in your system settings with one of these commands:</source>
+        <source>Your desktop doesn't let apps register keys directly. Add a custom shortcut in your system settings with one of these commands:</source>
         <translation>お使いのデスクトップ環境では、アプリが直接キーを登録できません。システム設定で次のいずれかのコマンドを使ってカスタムショートカットを追加してください:</translation>
     </message>
     <message>
@@ -786,7 +829,7 @@
         <translation>アプリはゴミ箱に移動されます。</translation>
     </message>
     <message>
-        <source>Remove the &quot;flashprint&quot; package with your package manager.</source>
+        <source>Remove the "flashprint" package with your package manager.</source>
         <translation>パッケージマネージャーで「flashprint」パッケージを削除してください。</translation>
     </message>
     <message>

@@ -48,7 +48,7 @@
         <translation>&lt;b&gt;Print Screen&lt;/b&gt;으로 영역 선택, &lt;b&gt;Shift+Print Screen&lt;/b&gt;으로 전체 화면 복사, &lt;b&gt;Alt+Print Screen&lt;/b&gt;으로 창 캡처를 사용할까요?</translation>
     </message>
     <message>
-        <source>This replaces GNOME&apos;s built-in screenshot keys.</source>
+        <source>This replaces GNOME's built-in screenshot keys.</source>
         <translation>GNOME 기본 스크린샷 키를 대체합니다.</translation>
     </message>
     <message>
@@ -76,12 +76,20 @@
         <translation>단축키를 업데이트할 수 없습니다: %1</translation>
     </message>
     <message>
+        <source>Flash Print can now capture the screen.</source>
+        <translation>이제 Flash Print가 화면을 캡처할 수 있습니다.</translation>
+    </message>
+    <message>
         <source>Could not open the capture window.</source>
         <translation>캡처 창을 열 수 없습니다.</translation>
     </message>
     <message>
         <source>Could not capture the screen: %1</source>
         <translation>화면을 캡처할 수 없습니다: %1</translation>
+    </message>
+    <message>
+        <source>Screen capture permission was denied.</source>
+        <translation>화면 캡처 권한이 거부되었습니다.</translation>
     </message>
     <message>
         <source>Could not save the screenshot to %1</source>
@@ -161,6 +169,45 @@
     </message>
 </context>
 <context>
+    <name>PermissionPrompt</name>
+    <message>
+        <source>Allow screen capture</source>
+        <translation>화면 캡처 허용</translation>
+    </message>
+    <message>
+        <source>Screen capture is still not allowed</source>
+        <translation>아직 화면 캡처가 허용되지 않았습니다</translation>
+    </message>
+    <message>
+        <source>Allow Flash Print to capture the screen</source>
+        <translation>Flash Print의 화면 캡처 허용</translation>
+    </message>
+    <message>
+        <source>Choose &lt;b&gt;Allow&lt;/b&gt; in the system window that just opened.</source>
+        <translation>방금 열린 시스템 창에서 &lt;b&gt;허용&lt;/b&gt;을 선택하세요.</translation>
+    </message>
+    <message>
+        <source>The system didn't grant permission. Click &lt;b&gt;Try again&lt;/b&gt; and choose &lt;b&gt;Allow&lt;/b&gt; when the system asks. You can change it later in your system's Privacy settings.</source>
+        <translation>시스템이 권한을 주지 않았습니다. &lt;b&gt;다시 시도&lt;/b&gt;를 클릭하고 시스템이 물으면 &lt;b&gt;허용&lt;/b&gt;을 선택하세요. 나중에 시스템의 개인정보 보호 설정에서 바꿀 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Your system asks once whether Flash Print may take screenshots. Click &lt;b&gt;Allow&lt;/b&gt;, then confirm in the system window. You won't be asked again.</source>
+        <translation>Flash Print가 스크린샷을 찍어도 되는지 시스템이 한 번만 묻습니다. &lt;b&gt;허용&lt;/b&gt;을 클릭한 다음 시스템 창에서 확인하세요. 다시 묻지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>나중에</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>다시 시도</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>허용</translation>
+    </message>
+</context>
+<context>
     <name>ScreenCapture</name>
     <message>
         <source>Allow Flash Print under System Settings → Privacy &amp; Security → Screen Recording, then try again.</source>
@@ -177,10 +224,6 @@
     <message>
         <source>Capture cancelled.</source>
         <translation>캡처가 취소되었습니다.</translation>
-    </message>
-    <message>
-        <source>Screen capture permission was denied.</source>
-        <translation>화면 캡처 권한이 거부되었습니다.</translation>
     </message>
     <message>
         <source>Could not read the screenshot returned by the system.</source>
@@ -234,7 +277,7 @@
         <translation>모양</translation>
     </message>
     <message>
-        <source>Automatic picks light or dark from what&apos;s behind the toolbar.</source>
+        <source>Automatic picks light or dark from what's behind the toolbar.</source>
         <translation>자동은 도구 모음 뒤의 내용에 따라 밝게 또는 어둡게 표시합니다.</translation>
     </message>
     <message>
@@ -298,7 +341,7 @@
         <translation>데스크톱 환경에서 설정하기</translation>
     </message>
     <message>
-        <source>Your desktop doesn&apos;t let apps register keys directly. Add a custom shortcut in your system settings with one of these commands:</source>
+        <source>Your desktop doesn't let apps register keys directly. Add a custom shortcut in your system settings with one of these commands:</source>
         <translation>사용 중인 데스크톱 환경은 앱이 키를 직접 등록하도록 허용하지 않습니다. 시스템 설정에서 다음 명령 중 하나로 사용자 지정 단축키를 추가하세요:</translation>
     </message>
     <message>
@@ -395,7 +438,7 @@
     </message>
     <message>
         <source>Start with the tool you used last time instead of Move.</source>
-        <translation>&apos;이동&apos; 대신 마지막으로 사용한 도구로 시작합니다.</translation>
+        <translation>'이동' 대신 마지막으로 사용한 도구로 시작합니다.</translation>
     </message>
     <message>
         <source>Fast, beautiful screenshots with annotations you can keep editing. Free and open source under the MIT license.</source>
@@ -786,8 +829,8 @@
         <translation>앱이 휴지통으로 이동됩니다.</translation>
     </message>
     <message>
-        <source>Remove the &quot;flashprint&quot; package with your package manager.</source>
-        <translation>패키지 관리자로 &quot;flashprint&quot; 패키지를 제거하세요.</translation>
+        <source>Remove the "flashprint" package with your package manager.</source>
+        <translation>패키지 관리자로 "flashprint" 패키지를 제거하세요.</translation>
     </message>
     <message>
         <source>The program files could not be removed. Delete them manually: %1</source>

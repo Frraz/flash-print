@@ -176,5 +176,14 @@
   "Installed with the Windows setup: its uninstaller will run.": "Установлено через установщик Windows: будет запущена программа удаления.",
   "The app will be moved to the Trash.": "Приложение будет перемещено в Корзину.",
   "Remove the \"flashprint\" package with your package manager.": "Удалите пакет «flashprint» через менеджер пакетов.",
-  "The program files could not be removed. Delete them manually: %1": "Не удалось удалить файлы программы. Удалите их вручную: %1"
+  "The program files could not be removed. Delete them manually: %1": "Не удалось удалить файлы программы. Удалите их вручную: %1",
+  "Flash Print can now capture the screen.": "Теперь Flash Print может делать снимки экрана.",
+  "Allow screen capture": "Разрешить захват экрана",
+  "Screen capture is still not allowed": "Захват экрана всё ещё не разрешён",
+  "Allow Flash Print to capture the screen": "Разрешить Flash Print делать снимки экрана",
+  "Choose <b>Allow</b> in the system window that just opened.": "Выберите <b>Разрешить</b> в только что открывшемся системном окне.",
+  "The system didn't grant permission. Click <b>Try again</b> and choose <b>Allow</b> when the system asks. You can change it later in your system's Privacy settings.": "Система не выдала разрешение. Нажмите <b>Повторить</b> и выберите <b>Разрешить</b>, когда система спросит. Это можно изменить позже в настройках конфиденциальности системы.",
+  "Your system asks once whether Flash Print may take screenshots. Click <b>Allow</b>, then confirm in the system window. You won't be asked again.": "Система один раз спрашивает, может ли Flash Print делать снимки экрана. Нажмите <b>Разрешить</b> и подтвердите в системном окне. Больше вопрос не появится.",
+  "Try again": "Повторить",
+  "Allow": "Разрешить"
 }

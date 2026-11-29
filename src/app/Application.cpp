@@ -89,6 +89,7 @@ Application::Application(QObject *parent)
 
     connect(m_capture, &ScreenCapture::captured, this, &Application::onCaptured);
     connect(m_capture, &ScreenCapture::failed, this, &Application::onCaptureFailed);
+    connect(m_capture, &ScreenCapture::permissionDenied, this, &Application::onPermissionDenied);
     connect(m_instance, &SingleInstance::messageReceived, this, &Application::handleMessage);
     connect(m_translator, &Translator::languageApplied, this, &Application::retranslateTray);
 
@@ -240,6 +241,11 @@ void Application::welcome()
         box.exec();
     }
     Settings::instance()->setStartAtLogin(autostart->isChecked());
+
+    // Ask for the screen capture permission now, while we can hold focus,
+    // rather than on the first Print Screen press.
+    if (!ScreenCapture::hasPermission())
+        QTimer::singleShot(200, this, [this] { requestPermission(false); });
 }
 
 void Application::applyShortcuts()
@@ -366,6 +372,18 @@ void Application::capture(CaptureMode mode, const QString &activationToken)
 
 void Application::onCaptured(const QImage &image)
 {
+    if (m_permissionTest) {
+        // Permission granted. The test image shows our prompt, so discard it
+        // and take the capture the user actually asked for.
+        m_permissionTest = false;
+        const bool resume = m_resumeAfterPermission;
+        closePermissionPrompt();
+        if (resume)
+            QTimer::singleShot(450, this, [this] { capture(m_mode); });
+        else
+            notify(tr("Flash Print can now capture the screen."));
+        return;
+    }
     // Window captures on Wayland come back already cropped by the system picker.
     // Elsewhere they open the editor (X11 highlights the window under the cursor).
     const bool instant = m_mode == CaptureMode::FullScreen
@@ -418,8 +436,78 @@ void Application::showOverlays(const QImage &image)
     m_activationToken.clear();
 }
 
+void Application::onPermissionDenied()
+{
+    if (m_permissionTest || m_permissionWindow) {
+        m_permissionTest = false;
+        if (m_permissionWindow) {
+            m_permissionWindow->setProperty("phase", QStringLiteral("denied"));
+            m_permissionWindow->requestActivate();
+        }
+        return;
+    }
+    requestPermission(true);
+}
+
+void Application::requestPermission(bool resumeCapture)
+{
+    m_resumeAfterPermission = resumeCapture;
+    if (!m_permissionWindow) {
+        QQmlComponent component(m_engine, QStringLiteral("FlashPrint"), QStringLiteral("PermissionPrompt"));
+        m_permissionWindow = qobject_cast<QQuickWindow *>(component.create());
+        if (!m_permissionWindow) {
+            qWarning("%s", qPrintable(component.errorString()));
+            notify(tr("Could not capture the screen: %1").arg(tr("Screen capture permission was denied.")));
+            return;
+        }
+        m_permissionWindow->setIcon(fp::appIcon());
+        connect(m_permissionWindow, SIGNAL(allowRequested()), this, SLOT(onPermissionAllowRequested()));
+        connect(m_permissionWindow, SIGNAL(dismissed()), this, SLOT(onPermissionDismissed()));
+    }
+    m_permissionWindow->setProperty("phase", QStringLiteral("ask"));
+    if (!m_activationToken.isEmpty()) {
+        qputenv("XDG_ACTIVATION_TOKEN", m_activationToken.toUtf8());
+        m_activationToken.clear();
+    }
+    m_permissionWindow->show();
+    m_permissionWindow->raise();
+    m_permissionWindow->requestActivate();
+}
+
+void Application::onPermissionAllowRequested()
+{
+    // Our window has focus now, so the portal is allowed to show its dialog.
+    m_permissionTest = true;
+    m_capture->grab(false);
+}
+
+void Application::onPermissionDismissed()
+{
+    m_permissionTest = false;
+    m_resumeAfterPermission = false;
+    if (m_permissionWindow)
+        m_permissionWindow->deleteLater();
+}
+
+void Application::closePermissionPrompt()
+{
+    m_resumeAfterPermission = false;
+    if (m_permissionWindow) {
+        QQuickWindow *w = m_permissionWindow;
+        m_permissionWindow.clear();
+        w->hide();
+        w->deleteLater();
+    }
+}
+
 void Application::onCaptureFailed(const QString &reason, bool cancelled)
 {
+    if (m_permissionTest) {
+        m_permissionTest = false;
+        if (m_permissionWindow)
+            m_permissionWindow->setProperty("phase", QStringLiteral("denied"));
+        return;
+    }
     if (!cancelled)
         notify(tr("Could not capture the screen: %1").arg(reason));
 }
